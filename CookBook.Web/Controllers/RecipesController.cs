@@ -25,11 +25,8 @@ namespace CookBook.Web.Controllers
             _categoryService = categoryService;
         }
 
-
         public async Task<IActionResult> Index(string? searchTerm, int? categoryId)
         {
-            Console.WriteLine($"Получена категория: {categoryId}");
-
             var recipes = await _recipeService.FilterAsync(searchTerm, categoryId);
 
             ViewBag.SearchTerm = searchTerm;
@@ -38,7 +35,6 @@ namespace CookBook.Web.Controllers
 
             return View(recipes);
         }
-
 
         public async Task<IActionResult> Details(int id)
         {
@@ -110,7 +106,6 @@ namespace CookBook.Web.Controllers
             }
 
             await LoadCategoriesAsync();
-
             return View(recipe);
         }
 
@@ -161,6 +156,7 @@ namespace CookBook.Web.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]

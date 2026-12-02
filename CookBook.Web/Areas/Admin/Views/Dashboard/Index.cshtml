@@ -1,0 +1,94 @@
+﻿@{
+    ViewData["Title"] = "Администраторски панел";
+}
+
+<div class="admin-dashboard-page">
+    <div class="container">
+
+        <div class="admin-header">
+            
+
+            <h1>Администраторски панел</h1>
+
+            <p>Добре дошъл в управлението на CookBook!</p>
+
+            <div class="admin-divider"></div>
+        </div>
+
+        <div class="row g-4 admin-cards">
+
+            <!-- Рецепти -->
+            <div class="col-md-6 col-lg-4">
+                <div class="admin-card">
+                    <div class="admin-icon">🍲</div>
+
+                    <h2>Рецепти</h2>
+
+                    <p>
+                        Добавяй нови рецепти, редактирай съществуващите
+                        и управлявай кулинарното съдържание.
+                    </p>
+
+                    <a asp-area="Admin"
+                       asp-controller="Recipes"
+                       asp-action="Index"
+                       class="admin-button">
+                        Към рецептите
+                        <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Категории -->
+            <div class="col-md-6 col-lg-4">
+                <div class="admin-card">
+                    <div class="admin-icon">🥗</div>
+
+                    <h2>Категории</h2>
+
+                    <p>
+                        Организирай рецептите по вид ястие
+                        и управлявай категориите в приложението.
+                    </p>
+
+                    <a asp-area=""
+                       asp-controller="Categories"
+                       asp-action="Index"
+                       class="admin-button">
+                        Към категориите
+                        <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Начална страница -->
+            <div class="col-md-6 col-lg-4">
+                <div class="admin-card">
+                    <div class="admin-icon">🏠</div>
+
+                    <h2>Начална страница</h2>
+
+                    <p>
+                        Върни се към основната страница
+                        и разгледай своето кулинарно приложение.
+                    </p>
+
+                    <a asp-area=""
+                       asp-controller="Home"
+                       asp-action="Index"
+                       class="admin-button admin-button-secondary">
+                        Към началото
+                        <span>→</span>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="admin-footer-text">
+            <span>❤️</span>
+            CookBook – Вкусни рецепти за всеки ден!
+        </div>
+
+    </div>
+</div>

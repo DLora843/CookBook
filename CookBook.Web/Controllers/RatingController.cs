@@ -6,11 +6,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CookBook.Web.Controllers
 {
-    public class RatingsController : Controller
+    public class RatingController : Controller
     {
         private readonly IRatingService _ratingService;
 
-        public RatingsController(IRatingService ratingService)
+        public RatingController(IRatingService ratingService)
         {
             _ratingService = ratingService;
         }

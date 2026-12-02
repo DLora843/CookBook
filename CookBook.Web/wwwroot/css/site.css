@@ -1,4 +1,8 @@
 
+/* =========================================
+   COOKBOOK - Œ—ÕŒ¬Õ¿ ÷¬≈“Œ¬¿ “≈Ã¿
+========================================= */
+
 :root {
     --primary: #159B83;
     --primary-dark: #107663;
@@ -11,10 +15,15 @@
     --border: #CDE9DB;
 }
 
+/* =========================================
+   Œ—ÕŒ¬Õ» Õ¿—“–Œ… »
+========================================= */
+
 html {
     font-size: 14px;
     position: relative;
     min-height: 100%;
+    scroll-behavior: smooth;
 }
 
 @media (min-width: 768px) {
@@ -28,12 +37,26 @@ body {
     background-color: var(--background);
     color: var(--text);
     font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.6;
 }
 
-/* ÃÂÌ˛ */
+main {
+    min-height: 70vh;
+}
+
+.container {
+    max-width: 1200px;
+}
+
+/* =========================================
+   NAVBAR
+========================================= */
+
 .navbar {
     background-color: var(--primary) !important;
     padding: 14px 0;
+    position: relative;
+    z-index: 1050;
 }
 
 .navbar-brand {
@@ -44,20 +67,66 @@ body {
 
 .navbar .nav-link {
     color: #FFFFFF !important;
+    font-weight: 500;
     transition: 0.2s;
 }
 
     .navbar .nav-link:hover {
-        color: #FFB88C !important;
+        color: var(--accent) !important;
     }
 
-/* «‡„Î‡‚Ëˇ */
-h1, h2, h3, h4, h5 {
+.navbar .navbar-toggler {
+    border-color: rgba(255,255,255,0.5);
+}
+
+    .navbar .navbar-toggler:focus {
+        box-shadow: 0 0 0 0.15rem rgba(255,255,255,0.4);
+    }
+
+/* =========================================
+   «¿√À¿¬»ﬂ » “≈ —“
+========================================= */
+
+h1, h2, h3, h4, h5, h6 {
     color: #167B68;
     font-weight: 700;
 }
 
-/*  ‡ÚË */
+h1 {
+    margin-bottom: 22px;
+}
+
+p {
+    color: var(--text);
+}
+
+.text-muted {
+    color: var(--muted) !important;
+}
+
+.page-title {
+    text-align: center;
+    margin: 30px 0;
+}
+
+/* =========================================
+   À»Õ Œ¬≈
+========================================= */
+
+a {
+    color: var(--primary);
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+    a:hover {
+        color: var(--primary-dark);
+    }
+
+/* =========================================
+    ¿–“»
+========================================= */
+
 .card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -68,17 +137,26 @@ h1, h2, h3, h4, h5 {
 }
 
     .card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 22px rgba(21, 155, 131, 0.16);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px rgba(21, 155, 131, 0.13);
     }
 
 .card-title {
     color: var(--primary);
+    font-weight: 700;
 }
 
 .card-body {
     padding: 22px;
 }
+
+.card-text {
+    color: var(--text);
+}
+
+/* =========================================
+   —Õ»Ã » Õ¿ –≈÷≈œ“» »  ¿“≈√Œ–»»
+========================================= */
 
 .card-img-top {
     width: 100%;
@@ -86,7 +164,40 @@ h1, h2, h3, h4, h5 {
     object-fit: cover;
 }
 
-/* ¡ÛÚÓÌË */
+img {
+    max-width: 100%;
+}
+
+.img-fluid {
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+/* —ÌËÏÍ‡ ‚ ÔÓ‰Ó·ÌÓÒÚË Á‡ ÂˆÂÔÚ‡ */
+
+.recipe-details-image {
+    width: 100%;
+    max-height: 450px;
+    object-fit: cover;
+    border-radius: 18px;
+    margin-bottom: 25px;
+}
+
+/* =========================================
+   ¡”“ŒÕ»
+========================================= */
+
+.btn {
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+
 .btn-primary {
     background: var(--primary);
     border-color: var(--primary);
@@ -96,6 +207,7 @@ h1, h2, h3, h4, h5 {
     .btn-primary:hover {
         background: var(--primary-dark);
         border-color: var(--primary-dark);
+        color: white;
     }
 
 .btn-success {
@@ -107,6 +219,7 @@ h1, h2, h3, h4, h5 {
     .btn-success:hover {
         background: #579E52;
         border-color: #579E52;
+        color: white;
     }
 
 .btn-warning {
@@ -115,10 +228,23 @@ h1, h2, h3, h4, h5 {
     color: #653C2D;
 }
 
+    .btn-warning:hover {
+        background: #F5A879;
+        border-color: #F5A879;
+        color: #653C2D;
+    }
+
 .btn-danger {
     background: #E36B6B;
     border-color: #E36B6B;
+    color: white;
 }
+
+    .btn-danger:hover {
+        background: #C94F4F;
+        border-color: #C94F4F;
+        color: white;
+    }
 
 .btn-outline-danger {
     color: #D85C69;
@@ -130,13 +256,17 @@ h1, h2, h3, h4, h5 {
         color: white;
     }
 
-/* œÓÎÂÚ‡ */
+/* =========================================
+   ‘Œ–Ã”Àﬂ–»
+========================================= */
+
 .form-control,
 .form-select {
     border: 1px solid var(--border);
     border-radius: 9px;
     background: white;
     color: var(--text);
+    padding: 10px 12px;
 }
 
     .form-control:focus,
@@ -145,25 +275,235 @@ h1, h2, h3, h4, h5 {
         box-shadow: 0 0 0 0.2rem rgba(21, 155, 131, 0.18);
     }
 
-    /* ‘ÓÍÛÒ */
-    .btn:focus,
-    .btn:active:focus,
-    .btn-link.nav-link:focus,
-    .form-control:focus,
-    .form-check-input:focus {
-        box-shadow: 0 0 0 0.15rem white, 0 0 0 0.3rem var(--primary);
-    }
-
-/* ÀËÌÍÓ‚Â */
-a {
-    color: var(--primary);
+.form-label,
+label {
+    color: var(--text);
+    font-weight: 600;
 }
 
-    a:hover {
-        color: var(--primary-dark);
+textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.form-check-input:checked {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.form-check-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.2rem rgba(21, 155, 131, 0.18);
+}
+
+.input-group-text {
+    background: #DDF3E8;
+    border-color: var(--border);
+    color: var(--primary-dark);
+}
+
+/* =========================================
+   —“–¿Õ»÷¿ — –≈÷≈œ“»
+========================================= */
+
+.recipe-search {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 30px;
+    box-shadow: 0 4px 12px rgba(21, 155, 131, 0.06);
+}
+
+.recipe-card {
+    height: 100%;
+}
+
+    .recipe-card .card-body {
+        display: flex;
+        flex-direction: column;
     }
 
-/* —˙Ó·˘ÂÌËˇ */
+    .recipe-card .btn {
+        margin-top: auto;
+        align-self: flex-start;
+    }
+
+.recipe-info {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+/* =========================================
+   œŒƒ–Œ¡ÕŒ—“» «¿ –≈÷≈œ“¿
+========================================= */
+
+.recipe-details {
+    background: white;
+    padding: 28px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: 0 5px 15px rgba(21, 155, 131, 0.08);
+}
+
+    .recipe-details h1 {
+        margin-bottom: 20px;
+    }
+
+    .recipe-details h4 {
+        margin-top: 20px;
+        margin-bottom: 12px;
+    }
+
+    .recipe-details hr {
+        border-color: var(--border);
+        margin: 22px 0;
+    }
+
+.recipe-meta {
+    background: #F0FAF4;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+/* =========================================
+    ŒÃ≈Õ“¿–»
+========================================= */
+
+.comment-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 15px;
+}
+
+    .comment-card p {
+        margin-bottom: 8px;
+    }
+
+.comment-date {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* =========================================
+   Œ÷≈Õ »
+========================================= */
+
+.rating-stars {
+    color: #E8A52D;
+    font-size: 1.4rem;
+    letter-spacing: 3px;
+}
+
+.rating-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 12px;
+}
+
+/* =========================================
+   Àﬁ¡»Ã» –≈÷≈œ“»
+========================================= */
+
+.favorite-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 20px;
+}
+
+    .favorite-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 12px;
+    }
+
+/* =========================================
+    ¿“≈√Œ–»»
+========================================= */
+
+.category-card {
+    text-align: center;
+    height: 100%;
+}
+
+    .category-card .card-body {
+        padding: 28px 20px;
+    }
+
+    .category-card .card-title {
+        font-size: 1.3rem;
+    }
+
+.category-description {
+    color: var(--muted);
+}
+
+/* =========================================
+   ¬’Œƒ » –≈√»—“–¿÷»ﬂ
+========================================= */
+
+.account-container {
+    max-width: 500px;
+    margin: 45px auto;
+}
+
+.account-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 5px 18px rgba(21, 155, 131, 0.09);
+}
+
+    .account-card h1,
+    .account-card h2 {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+/* =========================================
+   “¿¡À»÷»
+========================================= */
+
+.table {
+    background: white;
+    color: var(--text);
+    border-radius: 12px;
+    overflow: hidden;
+    vertical-align: middle;
+}
+
+    .table thead th {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+        padding: 14px;
+    }
+
+    .table tbody td {
+        padding: 12px;
+    }
+
+    .table tbody tr:hover {
+        background: #F0FAF4;
+    }
+
+/* =========================================
+   —⁄Œ¡Ÿ≈Õ»ﬂ » ¬¿À»ƒ¿÷»ﬂ
+========================================= */
+
+.alert {
+    border-radius: 12px;
+}
+
 .alert-success {
     background: #DDF3DF;
     border-color: #B9E2BD;
@@ -176,24 +516,211 @@ a {
     color: #24545A;
 }
 
-/* “‡·ÎËˆË */
-.table {
-    background: white;
-    color: var(--text);
+.alert-danger {
+    background: #FCE4E4;
+    border-color: #F2C5C5;
+    color: #842029;
 }
 
-    .table thead th {
-        background: var(--primary);
+.text-danger,
+.field-validation-error,
+.validation-summary-errors {
+    color: #C0394B !important;
+}
+
+.input-validation-error {
+    border-color: #C0394B !important;
+}
+
+/* =========================================
+   –¿«ƒ≈À»“≈À»
+========================================= */
+
+hr {
+    border-color: var(--border);
+    opacity: 1;
+    margin-top: 25px;
+    margin-bottom: 25px;
+}
+
+/* =========================================
+   ¿ƒÃ»Õ»—“–¿“Œ–— » œ¿Õ≈À
+========================================= */
+
+.admin-dashboard-page {
+    background: linear-gradient(135deg, #E8F7EF, #D9F0E4);
+    min-height: 75vh;
+    padding: 55px 0 35px;
+}
+
+.admin-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+    .admin-header h1 {
+        color: var(--primary-dark);
+        font-size: 2.2rem;
+        font-weight: 800;
+    }
+
+    .admin-header p {
+        color: var(--muted);
+        font-size: 1.05rem;
+    }
+
+.admin-divider {
+    width: 90px;
+    height: 4px;
+    background-color: var(--secondary);
+    border-radius: 5px;
+    margin: 18px auto;
+}
+
+.admin-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 25px;
+    margin-top: 35px;
+}
+
+.admin-card {
+    background-color: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 30px 22px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(41, 72, 61, 0.08);
+    transition: 0.2s ease;
+}
+
+    .admin-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 22px rgba(41, 72, 61, 0.13);
+    }
+
+.admin-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.admin-card h3 {
+    color: var(--primary-dark);
+    margin-bottom: 12px;
+}
+
+.admin-card p {
+    color: var(--muted);
+}
+
+.admin-button {
+    display: inline-block;
+    background-color: var(--primary);
+    color: white;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+    .admin-button:hover {
+        background-color: var(--primary-dark);
         color: white;
     }
 
-/* ƒÓÎÂÌ ÍÓÎÓÌÚËÚÛÎ */
+.admin-button-secondary {
+    display: inline-block;
+    background-color: var(--secondary);
+    color: white;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+    .admin-button-secondary:hover {
+        background-color: #5B9F56;
+        color: white;
+    }
+
+.admin-footer-text {
+    text-align: center;
+    color: var(--muted);
+    margin-top: 35px;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
 footer {
     background: #D9F0E4 !important;
     color: var(--muted) !important;
     border-color: var(--border) !important;
+    padding: 18px 0;
 }
 
     footer p {
         margin-bottom: 5px;
+        color: var(--muted);
     }
+
+/* =========================================
+   ‘Œ ”— Õ¿ ≈À≈Ã≈Õ“»“≈
+========================================= */
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.15rem white, 0 0 0 0.3rem var(--primary);
+}
+
+/* =========================================
+   ÃŒ¡»ÀÕ» ”—“–Œ…—“¬¿
+========================================= */
+
+@media (max-width: 768px) {
+    .recipe-details {
+        padding: 18px;
+    }
+
+    .account-card {
+        padding: 20px;
+    }
+
+    .admin-dashboard-page {
+        padding: 30px 0;
+    }
+
+    .admin-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .card-img-top {
+        height: 190px;
+    }
+}
+
+@media (max-width: 576px) {
+    .navbar {
+        padding: 10px 0;
+    }
+
+    .navbar-brand {
+        font-size: 1.25rem;
+    }
+
+    .card-body {
+        padding: 16px;
+    }
+
+    .btn {
+        margin-bottom: 4px;
+    }
+
+    .admin-header h1 {
+        font-size: 1.6rem;
+    }
+}
