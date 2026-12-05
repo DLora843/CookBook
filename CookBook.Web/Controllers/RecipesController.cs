@@ -80,7 +80,8 @@ namespace CookBook.Web.Controllers
 
             ViewBag.Comments = await _commentService.GetAllAsync(id);
             ViewBag.Ratings = await _ratingService.GetAllAsync(id);
-
+            ViewBag.AverageRating = await _ratingService.GetAverageAsync(id);
+            ViewBag.RatingCount = await _ratingService.GetCountAsync(id);
             return View(recipe);
         }
 

@@ -1,4 +1,5 @@
-﻿using CookBook.Data.Models;
+﻿
+using CookBook.Data.Models;
 
 namespace CookBook.Services.Interfaces
 {
@@ -11,5 +12,9 @@ namespace CookBook.Services.Interfaces
         Task<bool> AddOrUpdateAsync(int recipeId, string userId, int value);
 
         Task<bool> DeleteAsync(int recipeId, string userId);
+
+        Task<double> GetAverageAsync(int recipeId);
+
+        Task<int> GetCountAsync(int recipeId);
     }
 }

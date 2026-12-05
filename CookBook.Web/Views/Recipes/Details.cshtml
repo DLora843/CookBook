@@ -2,8 +2,18 @@
 
 @{
     ViewData["Title"] = Model.Title;
+
     var comments = ViewBag.Comments as IEnumerable<CookBook.Data.Models.Comment>;
     var ratings = ViewBag.Ratings as IEnumerable<CookBook.Data.Models.Rating>;
+
+    double averageRating = ViewBag.AverageRating != null
+        ? (double)ViewBag.AverageRating
+        : 0;
+
+    int ratingCount = ViewBag.RatingCount != null
+        ? (int)ViewBag.RatingCount
+        : 0;
+
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var isAdministrator = User.IsInRole("Administrator");
 }
@@ -130,6 +140,25 @@
 
             <h3>Оценки</h3>
 
+            @if (ratingCount > 0)
+            {
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h4 class="text-warning mb-2">
+                            ⭐ @averageRating.ToString("0.0") / 5
+                        </h4>
+
+                        <p class="text-muted mb-0">
+                            На база @ratingCount оценки
+                        </p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">Все още няма оценки.</p>
+            }
+
             @if (isAuthenticated)
             {
                 <a asp-controller="Rating"
@@ -140,11 +169,7 @@
                 </a>
             }
 
-            @if (ratings == null || !ratings.Any())
-            {
-                <p class="text-muted">Все още няма оценки.</p>
-            }
-            else
+            @if (ratings != null && ratings.Any())
             {
                 @foreach (var rating in ratings)
                 {
@@ -155,6 +180,7 @@
                                 <span>★</span>
                             }
                         </span>
+
                         <span class="text-muted">
                             @rating.CreatedOn.ToLocalTime().ToString("dd.MM.yyyy")
                         </span>
