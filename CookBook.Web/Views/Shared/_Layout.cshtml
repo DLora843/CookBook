@@ -1,4 +1,4 @@
-﻿
+﻿```razor
 <!DOCTYPE html>
 <html lang="bg">
 <head>
@@ -43,6 +43,7 @@
 
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
 
+                        <!-- Начало -->
                         <li class="nav-item">
                             <a class="nav-link"
                                asp-controller="Home"
@@ -51,6 +52,7 @@
                             </a>
                         </li>
 
+                        <!-- Администраторски панел -->
                         @if (User.IsInRole("Administrator"))
                         {
                             <li class="nav-item">
@@ -63,6 +65,7 @@
                             </li>
                         }
 
+                        <!-- Всички рецепти -->
                         <li class="nav-item">
                             <a class="nav-link"
                                asp-controller="Recipes"
@@ -71,6 +74,19 @@
                             </a>
                         </li>
 
+                        <!-- Добави рецепта -->
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Recipes"
+                                   asp-action="Create">
+                                    ➕ Добави рецепта
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Категории -->
                         <li class="nav-item">
                             <a class="nav-link"
                                asp-controller="Categories"
@@ -79,6 +95,7 @@
                             </a>
                         </li>
 
+                        <!-- Любими рецепти -->
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
@@ -122,3 +139,4 @@
 
 </body>
 </html>
+```
