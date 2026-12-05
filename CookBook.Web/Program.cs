@@ -45,12 +45,12 @@ builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
-// Seed Identity roles
+// Seed Identity roles and administrator
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-    await IdentitySeeder.SeedRolesAsync(services);
 
+    await IdentitySeeder.SeedRolesAsync(services);
     await IdentitySeeder.SeedAdministratorAsync(services);
 }
 
@@ -65,6 +65,9 @@ else
     app.UseHsts();
 }
 
+// Handle HTTP status codes (404)
+app.UseStatusCodePagesWithReExecute("/Home/PageNotFound");
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
@@ -73,10 +76,12 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Admin Area route
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
 
+// Default route
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

@@ -1,0 +1,29 @@
+﻿@{
+    ViewData["Title"] = "Страницата не е намерена";
+}
+
+<div class="container py-5">
+    <div class="text-center mx-auto" style="max-width: 700px;">
+        <div style="font-size: 90px;">🔎</div>
+
+        <h1 class="display-3 fw-bold" style="color: #159B83;">
+            404
+        </h1>
+
+        <h2 class="fw-bold" style="color: #29483D;">
+            Страницата не е намерена
+        </h2>
+
+        <p class="lead mt-3" style="color: #668477;">
+            Изглежда, че рецептата или страницата, която търсите,
+            не съществува или вече не е достъпна.
+        </p>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-success mt-3"
+           style="background-color: #159B83; border-color: #159B83;">
+            🏠 Към началната страница
+        </a>
+    </div>
+</div>
