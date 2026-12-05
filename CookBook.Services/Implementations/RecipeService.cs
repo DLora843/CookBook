@@ -77,6 +77,66 @@ namespace CookBook.Services.Implementations
                 .ToListAsync();
         }
 
+        public async Task<int> GetFilteredCountAsync(
+            string? searchTerm,
+            int? categoryId)
+        {
+            var query = _context.Recipes
+                .Where(r => !r.IsDeleted);
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                searchTerm = searchTerm.Trim();
+
+                query = query.Where(r =>
+                    r.Title.Contains(searchTerm));
+            }
+
+            if (categoryId.HasValue && categoryId.Value > 0)
+            {
+                query = query.Where(r =>
+                    r.CategoryId == categoryId.Value);
+            }
+
+            return await query.CountAsync();
+        }
+
+        public async Task<IEnumerable<Recipe>> GetFilteredPageAsync(
+            string? searchTerm,
+            int? categoryId,
+            int page,
+            int pageSize)
+        {
+            page = Math.Max(1, page);
+            pageSize = Math.Max(1, pageSize);
+
+            var query = _context.Recipes
+                .Where(r => !r.IsDeleted)
+                .Include(r => r.Category)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                searchTerm = searchTerm.Trim();
+
+                query = query.Where(r =>
+                    r.Title.Contains(searchTerm));
+            }
+
+            if (categoryId.HasValue && categoryId.Value > 0)
+            {
+                query = query.Where(r =>
+                    r.CategoryId == categoryId.Value);
+            }
+
+            return await query
+                .OrderByDescending(r => r.CreatedOn)
+                .ThenByDescending(r => r.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+        }
+
         public async Task<bool> AddAsync(Recipe recipe)
         {
             await _context.Recipes.AddAsync(recipe);

@@ -17,6 +17,7 @@ namespace CookBook.Web.Controllers
             _commentService = commentService;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index(int recipeId)
         {
             var comments = await _commentService.GetAllAsync(recipeId);
@@ -31,7 +32,7 @@ namespace CookBook.Web.Controllers
             });
             return View(model);
         }
-        [Authorize]
+        
         [HttpGet]
         public IActionResult Create(int recipeId)
         {
@@ -40,7 +41,7 @@ namespace CookBook.Web.Controllers
                 RecipeId = recipeId
             });
         }
-        [Authorize]
+       
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CommentViewModel model)
@@ -70,7 +71,7 @@ namespace CookBook.Web.Controllers
                 new { id = model.RecipeId });
         }
 
-        [Authorize]
+        
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id, int recipeId)

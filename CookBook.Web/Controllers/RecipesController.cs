@@ -1,4 +1,5 @@
 ﻿
+using CookBook.Web.ViewModels;
 using CookBook.Data.Models;
 using CookBook.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -25,15 +26,47 @@ namespace CookBook.Web.Controllers
             _categoryService = categoryService;
         }
 
-        public async Task<IActionResult> Index(string? searchTerm, int? categoryId)
+        public async Task<IActionResult> Index(
+            string? searchTerm,
+            int? categoryId,
+            int page = 1)
         {
-            var recipes = await _recipeService.FilterAsync(searchTerm, categoryId);
+            const int pageSize = 6;
 
-            ViewBag.SearchTerm = searchTerm;
-            ViewBag.CategoryId = categoryId;
-            ViewBag.Categories = await _categoryService.GetAllAsync();
+            var totalRecipes = await _recipeService.GetFilteredCountAsync(
+                searchTerm, categoryId);
 
-            return View(recipes);
+            var totalPages = (int)Math.Ceiling(
+                totalRecipes / (double)pageSize);
+
+            if (totalPages > 0)
+            {
+                page = Math.Clamp(page, 1, totalPages);
+            }
+            else
+            {
+                page = 1;
+            }
+
+            var recipes = await _recipeService.GetFilteredPageAsync(
+                searchTerm,
+                categoryId,
+                page,
+                pageSize);
+
+            var viewModel = new RecipeIndexViewModel
+            {
+                Recipes = recipes,
+                Categories = await _categoryService.GetAllAsync(),
+                SearchTerm = searchTerm,
+                CategoryId = categoryId,
+                CurrentPage = page,
+                TotalPages = totalPages,
+                TotalRecipes = totalRecipes,
+                PageSize = pageSize
+            };
+
+            return View(viewModel);
         }
 
         public async Task<IActionResult> Details(int id)
@@ -56,6 +89,7 @@ namespace CookBook.Web.Controllers
             ViewBag.Categories = await _categoryService.GetAllAsync();
         }
 
+        // Добавяне на рецепта – за регистрирани потребители
         [Authorize]
         [HttpGet]
         public async Task<IActionResult> Create()
@@ -94,7 +128,8 @@ namespace CookBook.Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [Authorize]
+        // Редактиране – само за администратор
+        [Authorize(Roles = "Administrator")]
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -109,7 +144,7 @@ namespace CookBook.Web.Controllers
             return View(recipe);
         }
 
-        [Authorize]
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Recipe recipe)
@@ -137,7 +172,8 @@ namespace CookBook.Web.Controllers
             existingRecipe.Title = recipe.Title;
             existingRecipe.Description = recipe.Description;
             existingRecipe.Instructions = recipe.Instructions;
-            existingRecipe.PreparationTimeMinutes = recipe.PreparationTimeMinutes;
+            existingRecipe.PreparationTimeMinutes =
+                recipe.PreparationTimeMinutes;
             existingRecipe.Servings = recipe.Servings;
             existingRecipe.ImageUrl = recipe.ImageUrl;
             existingRecipe.CategoryId = recipe.CategoryId;
@@ -157,7 +193,8 @@ namespace CookBook.Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [Authorize]
+        // Изтриване – само за администратор
+        [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)

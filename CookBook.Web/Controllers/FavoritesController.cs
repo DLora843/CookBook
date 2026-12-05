@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿
+using System.Security.Claims;
 using CookBook.Services.Interfaces;
 using CookBook.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -16,6 +17,7 @@ namespace CookBook.Web.Controllers
             _favoriteService = favoriteService;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -35,12 +37,13 @@ namespace CookBook.Web.Controllers
                 ImageUrl = f.Recipe.ImageUrl,
                 AddedOn = f.AddedOn
             });
+
             return View(model);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult>  Add(int id)
+        public async Task<IActionResult> Add(int id)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -49,10 +52,22 @@ namespace CookBook.Web.Controllers
                 return Challenge();
             }
 
-            await _favoriteService.AddAsync(userId, id);
+            var result = await _favoriteService.AddAsync(userId, id);
+
+            if (result)
+            {
+                TempData["SuccessMessage"] =
+                    "Рецептата беше добавена в любимите.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] =
+                    "Рецептата не беше добавена. Възможно е вече да е в любимите или да не съществува.";
+            }
 
             return RedirectToAction("Index", "Recipes");
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Remove(int id)
@@ -64,7 +79,19 @@ namespace CookBook.Web.Controllers
                 return Challenge();
             }
 
-            await _favoriteService.RemoveAsync(userId, id);
+            var result = await _favoriteService.RemoveAsync(userId, id);
+
+            if (result)
+            {
+                TempData["SuccessMessage"] =
+                    "Рецептата беше премахната от любимите.";
+            }
+            else
+            {
+                TempData["ErrorMessage"] =
+                    "Рецептата не беше намерена в любимите.";
+            }
+
             return RedirectToAction(nameof(Index));
         }
     }

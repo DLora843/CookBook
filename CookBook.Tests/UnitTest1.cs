@@ -224,6 +224,71 @@ namespace CookBook.Tests
 
             Assert.False(result);
         }
+
+        // ÒÅÑÒÎÂÅ ÇÀ ÏÀÃÈÍÀÖÈß
+
+        [Fact]
+        public async Task GetFilteredCountAsync_ShouldReturnCorrectCount()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = await service.GetFilteredCountAsync(null, null);
+
+            Assert.Equal(2, result);
+        }
+
+        [Fact]
+        public async Task GetFilteredCountAsync_ShouldFilterBySearchAndCategory()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = await service.GetFilteredCountAsync("Øîïñêà", 1);
+
+            Assert.Equal(1, result);
+        }
+
+        [Fact]
+        public async Task GetFilteredPageAsync_ShouldReturnOnlyRequestedPage()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var recipe1 = await context.Recipes.FindAsync(1);
+            var recipe2 = await context.Recipes.FindAsync(2);
+
+            recipe1!.CreatedOn = new DateTime(2026, 1, 1);
+            recipe2!.CreatedOn = new DateTime(2026, 1, 2);
+
+            await context.SaveChangesAsync();
+
+            var service = new RecipeService(context);
+
+            var result = await service.GetFilteredPageAsync(null, null, 2, 1);
+
+            Assert.Single(result);
+            Assert.Equal("Øîïñêà ñàëàòà", result.First().Title);
+        }
+
+        [Fact]
+        public async Task GetFilteredPageAsync_ShouldNotReturnDeletedRecipes()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = (await service.GetFilteredPageAsync(null, null, 1, 10))
+                .ToList();
+
+            Assert.Equal(2, result.Count);
+            Assert.All(result, recipe => Assert.False(recipe.IsDeleted));
+        }
     }
 
     public class CategoryServiceTests
@@ -353,11 +418,7 @@ namespace CookBook.Tests
             Assert.True(category.IsDeleted);
         }
     }
-}
 
-
-namespace CookBook.Tests
-{
     public class CommentServiceTests
     {
         private static ApplicationDbContext CreateContext()
@@ -533,11 +594,7 @@ namespace CookBook.Tests
             Assert.False(comment.IsDeleted);
         }
     }
-}
 
-
-namespace CookBook.Tests
-{
     public class FavoriteServiceTests
     {
         private static ApplicationDbContext CreateContext()
@@ -720,11 +777,7 @@ namespace CookBook.Tests
             Assert.False(result);
         }
     }
-}
 
-
-namespace CookBook.Tests
-{
     public class RatingServiceTests
     {
         private static ApplicationDbContext CreateContext()
@@ -946,4 +999,3 @@ namespace CookBook.Tests
         }
     }
 }
-

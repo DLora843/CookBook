@@ -13,6 +13,16 @@ namespace CookBook.Services.Interfaces
 
         Task<IEnumerable<Recipe>> FilterAsync(string? searchTerm, int? categoryId);
 
+        Task<int> GetFilteredCountAsync(
+            string? searchTerm,
+            int? categoryId);
+
+        Task<IEnumerable<Recipe>> GetFilteredPageAsync(
+            string? searchTerm,
+            int? categoryId,
+            int page,
+            int pageSize);
+
         Task<bool> AddAsync(Recipe recipe);
 
         Task<bool> UpdateAsync(Recipe recipe);
