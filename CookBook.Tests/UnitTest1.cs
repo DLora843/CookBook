@@ -851,6 +851,70 @@ namespace CookBook.Tests
         }
 
         [Fact]
+        public async Task GetAverageAsync_ShouldReturnAverageRating()
+        {
+            using var context = CreateContext();
+            await SeedRecipe(context);
+
+            context.Ratings.AddRange(
+                new Rating
+                {
+                    Id = 1,
+                    RecipeId = 1,
+                    UserId = "user1",
+                    Value = 5
+                },
+                new Rating
+                {
+                    Id = 2,
+                    RecipeId = 1,
+                    UserId = "user2",
+                    Value = 3
+                }
+            );
+
+            await context.SaveChangesAsync();
+
+            var service = new RatingService(context);
+
+            var result = await service.GetAverageAsync(1);
+
+            Assert.Equal(4.0, result);
+        }
+
+        [Fact]
+        public async Task GetCountAsync_ShouldReturnNumberOfRatings()
+        {
+            using var context = CreateContext();
+            await SeedRecipe(context);
+
+            context.Ratings.AddRange(
+                new Rating
+                {
+                    Id = 1,
+                    RecipeId = 1,
+                    UserId = "user1",
+                    Value = 5
+                },
+                new Rating
+                {
+                    Id = 2,
+                    RecipeId = 1,
+                    UserId = "user2",
+                    Value = 3
+                }
+            );
+
+            await context.SaveChangesAsync();
+
+            var service = new RatingService(context);
+
+            var result = await service.GetCountAsync(1);
+
+            Assert.Equal(2, result);
+        }
+
+        [Fact]
         public async Task GetUserAsync_ShouldReturnUsersRating()
         {
             using var context = CreateContext();
