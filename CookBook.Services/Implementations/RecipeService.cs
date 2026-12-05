@@ -139,6 +139,14 @@ namespace CookBook.Services.Implementations
 
         public async Task<bool> AddAsync(Recipe recipe)
         {
+            var categoryExists = await _context.Categories
+                .AnyAsync(c => c.Id == recipe.CategoryId && !c.IsDeleted);
+
+            if (!categoryExists)
+            {
+                return false;
+            }
+
             await _context.Recipes.AddAsync(recipe);
 
             return await _context.SaveChangesAsync() > 0;
@@ -146,6 +154,14 @@ namespace CookBook.Services.Implementations
 
         public async Task<bool> UpdateAsync(Recipe recipe)
         {
+            var categoryExists = await _context.Categories
+                .AnyAsync(c => c.Id == recipe.CategoryId && !c.IsDeleted);
+
+            if (!categoryExists)
+            {
+                return false;
+            }
+
             _context.Recipes.Update(recipe);
 
             return await _context.SaveChangesAsync() > 0;

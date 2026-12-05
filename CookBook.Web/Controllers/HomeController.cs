@@ -24,6 +24,8 @@ namespace CookBook.Web.Controllers
             return View();
         }
 
+        
+        
         public IActionResult PageNotFound()
         {
             Response.StatusCode = 404;
