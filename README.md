@@ -30,7 +30,6 @@ The project was developed as a final project for the **SoftUni ASP.NET Advanced 
 ## Main Features
 
 ### Public Area
-
 - Home page with recipe categories.
 - Browse all available recipes.
 - Search recipes by title.
@@ -42,7 +41,6 @@ The project was developed as a final project for the **SoftUni ASP.NET Advanced 
 - Read comments and ratings.
 
 ### Registered Users
-
 - User registration and login.
 - Create recipes.
 - Add and remove recipes from favorites.
@@ -50,14 +48,12 @@ The project was developed as a final project for the **SoftUni ASP.NET Advanced 
 - Rate recipes.
 
 ### Administrator Area
-
 - Protected administrator dashboard.
 - Manage recipes – create, edit, and delete.
 - Manage categories – create, edit, and delete.
 - Restricted access using the Administrator role.
 
 ### Additional Features
-
 - Role-based authorization.
 - Model validation.
 - Custom 404 and 500 error pages.
@@ -71,24 +67,19 @@ The project was developed as a final project for the **SoftUni ASP.NET Advanced 
 
 ```text
 CookBook
-│
 ├── CookBook.Data
 │   ├── Data
 │   └── Models
-│
 ├── CookBook.Services
 │   ├── Interfaces
 │   └── Implementations
-│
 ├── CookBook.Tests
-│
 ├── CookBook.Web
 │   ├── Areas
 │   ├── Controllers
 │   ├── Views
 │   ├── ViewModels
 │   └── wwwroot
-│
 ├── CookBook.sln
 └── README.md
 ```
@@ -98,7 +89,6 @@ CookBook
 The application uses Microsoft SQL Server and Entity Framework Core.
 
 Main entities:
-
 - Category
 - Recipe
 - Ingredient
@@ -114,59 +104,42 @@ ASP.NET Core Identity is used for authentication and authorization.
 The project includes unit tests written with xUnit.
 
 Latest verified test results:
+- Total: 44
+- Passed: 44
+- Failed: 0
+- Skipped: 0
 
-| Metric | Result |
-|---|---:|
-| Total tests | 44 |
-| Passed | 44 |
-| Failed | 0 |
-| Skipped | 0 |
-
-Code Coverage:
-
-| Metric | Result |
-|---|---:|
-| CookBook.Services Line Coverage | 94.6% |
-| CookBook.Services Branch Coverage | 89.2% |
-| Overall Line Coverage | 91.6% |
+Coverage:
+- CookBook.Services Line Coverage: 94.6%
+- CookBook.Services Branch Coverage: 89.2%
+- Overall Line Coverage: 91.6%
 
 Coverage was measured using Coverlet and ReportGenerator.
 
 ## Running the Project
 
-### Requirements
-
+Requirements:
 - Visual Studio 2022
 - .NET 8 SDK
 - Microsoft SQL Server
 
-### Setup
+Setup:
 
 1. Clone the repository:
 
-   ```bash
-   git clone https://github.com/DLora843/CookBook.git
-   ```
+   `git clone https://github.com/DLora843/CookBook.git`
 
 2. Open `CookBook.sln` in Visual Studio.
-
 3. Configure the SQL Server connection string in `CookBook.Web/appsettings.json`.
-
 4. Set `CookBook.Web` as the startup project.
-
 5. Open Package Manager Console and select `CookBook.Web` as the Default Project.
+6. Apply migrations using:
 
-6. Apply migrations:
+   `Update-Database`
 
-   ```powershell
-   Update-Database
-   ```
+7. Run the application from Visual Studio or use:
 
-7. Run the application using Visual Studio or:
-
-   ```bash
-   dotnet run --project CookBook.Web
-   ```
+   `dotnet run --project CookBook.Web`
 
 ## Author
 
