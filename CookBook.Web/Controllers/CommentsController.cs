@@ -65,7 +65,16 @@ namespace CookBook.Web.Controllers
                 UserId = userId
             };
 
-            await _commentService.AddAsync(comment);
+            var result = await _commentService.AddAsync(comment);
+
+            if (!result)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Коментарът не беше записан. Провери дали рецептата съществува и опитай отново.");
+
+                return View(model);
+            }
 
             return RedirectToAction("Details", "Recipes",
                 new { id = model.RecipeId });
