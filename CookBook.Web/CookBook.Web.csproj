@@ -23,7 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Areas\Admin\Views\Categories\" />
     <Folder Include="Areas\Manager\Views\Recipes\" />
     <Folder Include="Areas\User\Views\Favorites\" />
     <Folder Include="Areas\User\Views\Recipes\" />
