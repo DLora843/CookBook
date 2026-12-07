@@ -16,6 +16,8 @@
 
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var isAdministrator = User.IsInRole("Administrator");
+    var currentUserId = User.FindFirst(
+        System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 }
 
 <div class="container mt-4">
