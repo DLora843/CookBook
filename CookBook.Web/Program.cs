@@ -53,6 +53,7 @@ using (var scope = app.Services.CreateScope())
     await IdentitySeeder.SeedAdministratorAsync(
         services,
         app.Configuration);
+    await DataSeeder.SeedAsync(services);
 }
 
 // Configure HTTP request pipeline

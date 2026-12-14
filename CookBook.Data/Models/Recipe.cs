@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
 
 namespace CookBook.Data.Models
 {
@@ -35,12 +36,15 @@ namespace CookBook.Data.Models
         public Category Category { get; set; } = null!;
 
         public ICollection<Comment> Comments { get; set; }
-        = new HashSet<Comment>();
+            = new HashSet<Comment>();
 
         public ICollection<Rating> Ratings { get; set; }
-        = new HashSet<Rating>();
+            = new HashSet<Rating>();
 
         public ICollection<Favorite> Favorites { get; set; }
-        = new HashSet<Favorite>();
+            = new HashSet<Favorite>();
+
+        public ICollection<RecipeIngredient> RecipeIngredients { get; set; }
+            = new HashSet<RecipeIngredient>();
     }
 }
