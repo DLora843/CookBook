@@ -1,8 +1,11 @@
-﻿using CookBook.Data.Models;
+﻿
+using CookBook.Data.Models;
 using CookBook.Services.Interfaces;
 using CookBook.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace CookBook.Web.Controllers
@@ -11,10 +14,14 @@ namespace CookBook.Web.Controllers
     public class CommentsController : Controller
     {
         private readonly ICommentService _commentService;
+        private readonly UserManager<IdentityUser> _userManager;
 
-        public CommentsController(ICommentService commentService)
+        public CommentsController(
+            ICommentService commentService,
+            UserManager<IdentityUser> userManager)
         {
             _commentService = commentService;
+            _userManager = userManager;
         }
 
         [HttpGet]
@@ -22,17 +29,27 @@ namespace CookBook.Web.Controllers
         {
             var comments = await _commentService.GetAllAsync(recipeId);
 
+            var userIds = comments
+                .Select(c => c.UserId)
+                .Distinct()
+                .ToList();
+
+            var users = await _userManager.Users
+                .Where(u => userIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.UserName);
+
             var model = comments.Select(c => new CommentViewModel
             {
                 Id = c.Id,
                 Content = c.Content,
                 RecipeId = c.RecipeId,
-                UserName = c.UserId,
+                UserName = users.GetValueOrDefault(c.UserId) ?? "Потребител",
                 CreatedOn = c.CreatedOn
             });
+
             return View(model);
         }
-        
+
         [HttpGet]
         public IActionResult Create(int recipeId)
         {
@@ -41,7 +58,7 @@ namespace CookBook.Web.Controllers
                 RecipeId = recipeId
             });
         }
-       
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CommentViewModel model)
@@ -76,11 +93,12 @@ namespace CookBook.Web.Controllers
                 return View(model);
             }
 
-            return RedirectToAction("Details", "Recipes",
+            return RedirectToAction(
+                "Details",
+                "Recipes",
                 new { id = model.RecipeId });
         }
 
-        
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id, int recipeId)
@@ -92,9 +110,27 @@ namespace CookBook.Web.Controllers
                 return Challenge();
             }
 
-            await _commentService.DeleteAsync(id, userId);
+            var isAdministrator = User.IsInRole("Administrator");
 
-            return RedirectToAction("Details", "Recipes",
+            var result = await _commentService.DeleteAsync(
+                id,
+                userId,
+                isAdministrator);
+
+            if (!result)
+            {
+                TempData["ErrorMessage"] =
+                    "Коментарът не беше изтрит или нямаш права за това.";
+            }
+            else
+            {
+                TempData["SuccessMessage"] =
+                    "Коментарът беше изтрит успешно.";
+            }
+
+            return RedirectToAction(
+                "Details",
+                "Recipes",
                 new { id = recipeId });
         }
     }

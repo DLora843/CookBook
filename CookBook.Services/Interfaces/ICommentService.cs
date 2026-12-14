@@ -8,6 +8,6 @@ namespace CookBook.Services.Interfaces
 
         Task<bool> AddAsync(Comment comment);
 
-        Task<bool> DeleteAsync(int id, string userId);
+        Task<bool> DeleteAsync(int id, string userId, bool isAdministrator);
     }
 }

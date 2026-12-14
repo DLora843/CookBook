@@ -3,7 +3,10 @@ using CookBook.Web.ViewModels;
 using CookBook.Data.Models;
 using CookBook.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace CookBook.Web.Controllers
 {
@@ -13,17 +16,20 @@ namespace CookBook.Web.Controllers
         private readonly ICommentService _commentService;
         private readonly IRatingService _ratingService;
         private readonly ICategoryService _categoryService;
+        private readonly UserManager<IdentityUser> _userManager;
 
         public RecipesController(
             IRecipeService recipeService,
             ICommentService commentService,
             IRatingService ratingService,
-            ICategoryService categoryService)
+            ICategoryService categoryService,
+            UserManager<IdentityUser> userManager)
         {
             _recipeService = recipeService;
             _commentService = commentService;
             _ratingService = ratingService;
             _categoryService = categoryService;
+            _userManager = userManager;
         }
 
         public async Task<IActionResult> Index(
@@ -78,10 +84,36 @@ namespace CookBook.Web.Controllers
                 return NotFound();
             }
 
-            ViewBag.Comments = await _commentService.GetAllAsync(id);
+            var comments = await _commentService.GetAllAsync(id);
+
+            var userIds = comments
+                .Select(c => c.UserId)
+                .Distinct()
+                .ToList();
+
+            var users = await _userManager.Users
+                .Where(u => userIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.UserName);
+
+            var currentUserId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            var isAdministrator = User.IsInRole("Administrator");
+
+            ViewBag.Comments = comments.Select(c => new CommentViewModel
+            {
+                Id = c.Id,
+                Content = c.Content,
+                RecipeId = c.RecipeId,
+                UserName = users.GetValueOrDefault(c.UserId) ?? "Потребител",
+                CreatedOn = c.CreatedOn,
+                CanDelete = isAdministrator || c.UserId == currentUserId
+            }).ToList();
+
             ViewBag.Ratings = await _ratingService.GetAllAsync(id);
             ViewBag.AverageRating = await _ratingService.GetAverageAsync(id);
             ViewBag.RatingCount = await _ratingService.GetCountAsync(id);
+
             return View(recipe);
         }
 

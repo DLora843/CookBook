@@ -1,4 +1,5 @@
-﻿using CookBook.Data;
+﻿
+using CookBook.Data;
 using CookBook.Data.Models;
 using CookBook.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -38,13 +39,16 @@ namespace CookBook.Services.Implementations
             return await _context.SaveChangesAsync() > 0;
         }
 
-        public async Task<bool> DeleteAsync(int id, string userId)
+        public async Task<bool> DeleteAsync(
+            int id,
+            string userId,
+            bool isAdministrator)
         {
             var comment = await _context.Comments
-                .FirstOrDefaultAsync(c => 
-                c.Id == id &&
-                c.UserId == userId &&
-                !c.IsDeleted);
+                .FirstOrDefaultAsync(c =>
+                    c.Id == id &&
+                    !c.IsDeleted &&
+                    (isAdministrator || c.UserId == userId));
 
             if (comment == null)
             {

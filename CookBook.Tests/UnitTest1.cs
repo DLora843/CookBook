@@ -1,5 +1,4 @@
-
-using CookBook.Data;
+п»їusing CookBook.Data;
 using CookBook.Data.Models;
 using CookBook.Services.Implementations;
 using Microsoft.EntityFrameworkCore;
@@ -22,7 +21,7 @@ namespace CookBook.Tests
             var category = new Category
             {
                 Id = 1,
-                Name = "Салати"
+                Name = "РЎР°Р»Р°С‚Рё"
             };
 
             context.Categories.Add(category);
@@ -31,9 +30,9 @@ namespace CookBook.Tests
                 new Recipe
                 {
                     Id = 1,
-                    Title = "Шопска салата",
-                    Description = "Традиционна българска салата",
-                    Instructions = "Нарежете зеленчуците.",
+                    Title = "РЁРѕРїСЃРєР° СЃР°Р»Р°С‚Р°",
+                    Description = "РўСЂР°РґРёС†РёРѕРЅРЅР° Р±СЉР»РіР°СЂСЃРєР° СЃР°Р»Р°С‚Р°",
+                    Instructions = "РќР°СЂРµР¶РµС‚Рµ Р·РµР»РµРЅС‡СѓС†РёС‚Рµ.",
                     PreparationTimeMinutes = 15,
                     Servings = 2,
                     CategoryId = 1,
@@ -42,9 +41,9 @@ namespace CookBook.Tests
                 new Recipe
                 {
                     Id = 2,
-                    Title = "Зелена салата",
-                    Description = "Свежа зелена салата",
-                    Instructions = "Смесете продуктите.",
+                    Title = "Р—РµР»РµРЅР° СЃР°Р»Р°С‚Р°",
+                    Description = "РЎРІРµР¶Р° Р·РµР»РµРЅР° СЃР°Р»Р°С‚Р°",
+                    Instructions = "РЎРјРµСЃРµС‚Рµ РїСЂРѕРґСѓРєС‚РёС‚Рµ.",
                     PreparationTimeMinutes = 10,
                     Servings = 2,
                     CategoryId = 1,
@@ -53,9 +52,9 @@ namespace CookBook.Tests
                 new Recipe
                 {
                     Id = 3,
-                    Title = "Изтрита рецепта",
-                    Description = "Изтрита рецепта",
-                    Instructions = "Няма значение.",
+                    Title = "РР·С‚СЂРёС‚Р° СЂРµС†РµРїС‚Р°",
+                    Description = "РР·С‚СЂРёС‚Р° СЂРµС†РµРїС‚Р°",
+                    Instructions = "РќСЏРјР° Р·РЅР°С‡РµРЅРёРµ.",
                     PreparationTimeMinutes = 20,
                     Servings = 2,
                     CategoryId = 1,
@@ -92,7 +91,7 @@ namespace CookBook.Tests
             var result = await service.GetByIdAsync(1);
 
             Assert.NotNull(result);
-            Assert.Equal("Шопска салата", result.Title);
+            Assert.Equal("РЁРѕРїСЃРєР° СЃР°Р»Р°С‚Р°", result.Title);
             Assert.NotNull(result.Category);
         }
 
@@ -117,10 +116,10 @@ namespace CookBook.Tests
 
             var service = new RecipeService(context);
 
-            var result = (await service.SearchAsync("Шопска")).ToList();
+            var result = (await service.SearchAsync("РЁРѕРїСЃРєР°")).ToList();
 
             Assert.Single(result);
-            Assert.Equal("Шопска салата", result[0].Title);
+            Assert.Equal("РЁРѕРїСЃРєР° СЃР°Р»Р°С‚Р°", result[0].Title);
         }
 
         [Fact]
@@ -160,9 +159,9 @@ namespace CookBook.Tests
 
             var recipe = new Recipe
             {
-                Title = "Домашна баница",
-                Description = "Вкусна домашна баница",
-                Instructions = "Пригответе плънката и изпечете.",
+                Title = "Р”РѕРјР°С€РЅР° Р±Р°РЅРёС†Р°",
+                Description = "Р’РєСѓСЃРЅР° РґРѕРјР°С€РЅР° Р±Р°РЅРёС†Р°",
+                Instructions = "РџСЂРёРіРѕС‚РІРµС‚Рµ РїР»СЉРЅРєР°С‚Р° Рё РёР·РїРµС‡РµС‚Рµ.",
                 PreparationTimeMinutes = 45,
                 Servings = 6,
                 CategoryId = 1
@@ -185,13 +184,13 @@ namespace CookBook.Tests
             var recipe = await context.Recipes.FindAsync(1);
             Assert.NotNull(recipe);
 
-            recipe.Title = "Обновена шопска салата";
+            recipe.Title = "РћР±РЅРѕРІРµРЅР° С€РѕРїСЃРєР° СЃР°Р»Р°С‚Р°";
 
             var result = await service.UpdateAsync(recipe);
 
             Assert.True(result);
             Assert.Equal(
-                "Обновена шопска салата",
+                "РћР±РЅРѕРІРµРЅР° С€РѕРїСЃРєР° СЃР°Р»Р°С‚Р°",
                 (await context.Recipes.FindAsync(1))!.Title);
         }
 
@@ -225,7 +224,7 @@ namespace CookBook.Tests
             Assert.False(result);
         }
 
-        // ТЕСТОВЕ ЗА ПАГИНАЦИЯ
+        // РўР•РЎРўРћР’Р• Р—Рђ РџРђР“РРќРђР¦РРЇ
 
         [Fact]
         public async Task GetFilteredCountAsync_ShouldReturnCorrectCount()
@@ -248,7 +247,7 @@ namespace CookBook.Tests
 
             var service = new RecipeService(context);
 
-            var result = await service.GetFilteredCountAsync("Шопска", 1);
+            var result = await service.GetFilteredCountAsync("РЁРѕРїСЃРєР°", 1);
 
             Assert.Equal(1, result);
         }
@@ -272,7 +271,7 @@ namespace CookBook.Tests
             var result = await service.GetFilteredPageAsync(null, null, 2, 1);
 
             Assert.Single(result);
-            Assert.Equal("Шопска салата", result.First().Title);
+            Assert.Equal("РЁРѕРїСЃРєР° СЃР°Р»Р°С‚Р°", result.First().Title);
         }
 
         [Fact]
@@ -308,10 +307,10 @@ namespace CookBook.Tests
             using var context = CreateContext();
 
             context.Categories.AddRange(
-                new Category { Id = 1, Name = "Салати" },
-                new Category { Id = 2, Name = "Десерти" },
-                new Category { Id = 3, Name = " салати " },
-                new Category { Id = 4, Name = "Изтрита", IsDeleted = true }
+                new Category { Id = 1, Name = "РЎР°Р»Р°С‚Рё" },
+                new Category { Id = 2, Name = "Р”РµСЃРµСЂС‚Рё" },
+                new Category { Id = 3, Name = " СЃР°Р»Р°С‚Рё " },
+                new Category { Id = 4, Name = "РР·С‚СЂРёС‚Р°", IsDeleted = true }
             );
 
             await context.SaveChangesAsync();
@@ -321,8 +320,8 @@ namespace CookBook.Tests
             var result = (await service.GetAllAsync()).ToList();
 
             Assert.Equal(2, result.Count);
-            Assert.Contains(result, c => c.Name == "Салати");
-            Assert.Contains(result, c => c.Name == "Десерти");
+            Assert.Contains(result, c => c.Name == "РЎР°Р»Р°С‚Рё");
+            Assert.Contains(result, c => c.Name == "Р”РµСЃРµСЂС‚Рё");
         }
 
         [Fact]
@@ -330,7 +329,7 @@ namespace CookBook.Tests
         {
             using var context = CreateContext();
 
-            context.Categories.Add(new Category { Id = 1, Name = "Салати" });
+            context.Categories.Add(new Category { Id = 1, Name = "РЎР°Р»Р°С‚Рё" });
             await context.SaveChangesAsync();
 
             var service = new CategoryService(context);
@@ -338,7 +337,7 @@ namespace CookBook.Tests
             var result = await service.GetByIdAsync(1);
 
             Assert.NotNull(result);
-            Assert.Equal("Салати", result.Name);
+            Assert.Equal("РЎР°Р»Р°С‚Рё", result.Name);
         }
 
         [Fact]
@@ -349,7 +348,7 @@ namespace CookBook.Tests
             context.Categories.Add(new Category
             {
                 Id = 1,
-                Name = "Изтрита",
+                Name = "РР·С‚СЂРёС‚Р°",
                 IsDeleted = true
             });
 
@@ -371,8 +370,8 @@ namespace CookBook.Tests
 
             var result = await service.AddAsync(new Category
             {
-                Name = "Супи",
-                Description = "Различни супи"
+                Name = "РЎСѓРїРё",
+                Description = "Р Р°Р·Р»РёС‡РЅРё СЃСѓРїРё"
             });
 
             Assert.True(result);
@@ -384,18 +383,18 @@ namespace CookBook.Tests
         {
             using var context = CreateContext();
 
-            var category = new Category { Id = 1, Name = "Салати" };
+            var category = new Category { Id = 1, Name = "РЎР°Р»Р°С‚Рё" };
             context.Categories.Add(category);
             await context.SaveChangesAsync();
 
             var service = new CategoryService(context);
 
-            category.Name = "Нови салати";
+            category.Name = "РќРѕРІРё СЃР°Р»Р°С‚Рё";
 
             var result = await service.UpdateAsync(category);
 
             Assert.True(result);
-            Assert.Equal("Нови салати", (await context.Categories.FindAsync(1))!.Name);
+            Assert.Equal("РќРѕРІРё СЃР°Р»Р°С‚Рё", (await context.Categories.FindAsync(1))!.Name);
         }
 
         [Fact]
@@ -403,7 +402,7 @@ namespace CookBook.Tests
         {
             using var context = CreateContext();
 
-            context.Categories.Add(new Category { Id = 1, Name = "Салати" });
+            context.Categories.Add(new Category { Id = 1, Name = "РЎР°Р»Р°С‚Рё" });
             await context.SaveChangesAsync();
 
             var service = new CategoryService(context);
@@ -435,7 +434,7 @@ namespace CookBook.Tests
             var category = new Category
             {
                 Id = 1,
-                Name = "Салати"
+                Name = "РЎР°Р»Р°С‚Рё"
             };
 
             context.Categories.Add(category);
@@ -443,9 +442,9 @@ namespace CookBook.Tests
             context.Recipes.Add(new Recipe
             {
                 Id = 1,
-                Title = "Шопска салата",
-                Description = "Традиционна салата",
-                Instructions = "Нарежете зеленчуците.",
+                Title = "РЁРѕРїСЃРєР° СЃР°Р»Р°С‚Р°",
+                Description = "РўСЂР°РґРёС†РёРѕРЅРЅР° СЃР°Р»Р°С‚Р°",
+                Instructions = "РќР°СЂРµР¶РµС‚Рµ Р·РµР»РµРЅС‡СѓС†РёС‚Рµ.",
                 PreparationTimeMinutes = 15,
                 Servings = 2,
                 CategoryId = 1,
@@ -465,14 +464,14 @@ namespace CookBook.Tests
                 new Comment
                 {
                     Id = 1,
-                    Content = "Много вкусна рецепта!",
+                    Content = "РњРЅРѕРіРѕ РІРєСѓСЃРЅР° СЂРµС†РµРїС‚Р°!",
                     RecipeId = 1,
                     UserId = "user1"
                 },
                 new Comment
                 {
                     Id = 2,
-                    Content = "Изтрит коментар",
+                    Content = "РР·С‚СЂРёС‚ РєРѕРјРµРЅС‚Р°СЂ",
                     RecipeId = 1,
                     UserId = "user2",
                     IsDeleted = true
@@ -480,7 +479,7 @@ namespace CookBook.Tests
                 new Comment
                 {
                     Id = 3,
-                    Content = "Друг коментар",
+                    Content = "Р”СЂСѓРі РєРѕРјРµРЅС‚Р°СЂ",
                     RecipeId = 2,
                     UserId = "user3"
                 }
@@ -493,7 +492,7 @@ namespace CookBook.Tests
             var result = (await service.GetAllAsync(1)).ToList();
 
             Assert.Single(result);
-            Assert.Equal("Много вкусна рецепта!", result[0].Content);
+            Assert.Equal("РњРЅРѕРіРѕ РІРєСѓСЃРЅР° СЂРµС†РµРїС‚Р°!", result[0].Content);
             Assert.NotNull(result[0].Recipe);
         }
 
@@ -507,7 +506,7 @@ namespace CookBook.Tests
 
             var comment = new Comment
             {
-                Content = "Страхотна рецепта!",
+                Content = "РЎС‚СЂР°С…РѕС‚РЅР° СЂРµС†РµРїС‚Р°!",
                 RecipeId = 1,
                 UserId = "user1"
             };
@@ -527,7 +526,7 @@ namespace CookBook.Tests
 
             var comment = new Comment
             {
-                Content = "Моят коментар",
+                Content = "РњРѕСЏС‚ РєРѕРјРµРЅС‚Р°СЂ",
                 RecipeId = 999,
                 UserId = "user1"
             };
@@ -547,7 +546,7 @@ namespace CookBook.Tests
             context.Comments.Add(new Comment
             {
                 Id = 1,
-                Content = "Моят коментар",
+                Content = "РњРѕСЏС‚ РєРѕРјРµРЅС‚Р°СЂ",
                 RecipeId = 1,
                 UserId = "user1"
             });
@@ -556,7 +555,7 @@ namespace CookBook.Tests
 
             var service = new CommentService(context);
 
-            var result = await service.DeleteAsync(1, "user1");
+            var result = await service.DeleteAsync(1, "user1", false);
 
             Assert.True(result);
 
@@ -575,7 +574,7 @@ namespace CookBook.Tests
             context.Comments.Add(new Comment
             {
                 Id = 1,
-                Content = "Чужд коментар",
+                Content = "Р§СѓР¶Рґ РєРѕРјРµРЅС‚Р°СЂ",
                 RecipeId = 1,
                 UserId = "user1"
             });
@@ -584,7 +583,7 @@ namespace CookBook.Tests
 
             var service = new CommentService(context);
 
-            var result = await service.DeleteAsync(1, "user2");
+            var result = await service.DeleteAsync(1, "user2", false);
 
             Assert.False(result);
 
@@ -593,6 +592,34 @@ namespace CookBook.Tests
             Assert.NotNull(comment);
             Assert.False(comment.IsDeleted);
         }
+        [Fact]
+        public async Task DeleteAsync_ShouldSoftDeleteComment_WhenUserIsAdministrator()
+        {
+            using var context = CreateContext();
+            await SeedRecipe(context);
+
+            context.Comments.Add(new Comment
+            {
+                Id = 1,
+                Content = "РљРѕРјРµРЅС‚Р°СЂ РЅР° РґСЂСѓРі РїРѕС‚СЂРµР±РёС‚РµР»",
+                RecipeId = 1,
+                UserId = "user1"
+            });
+
+            await context.SaveChangesAsync();
+
+            var service = new CommentService(context);
+
+            var result = await service.DeleteAsync(1, "admin", true);
+
+            Assert.True(result);
+
+            var comment = await context.Comments.FindAsync(1);
+
+            Assert.NotNull(comment);
+            Assert.True(comment.IsDeleted);
+        }
+
     }
 
     public class FavoriteServiceTests
@@ -611,7 +638,7 @@ namespace CookBook.Tests
             var category = new Category
             {
                 Id = 1,
-                Name = "Салати"
+                Name = "РЎР°Р»Р°С‚Рё"
             };
 
             context.Categories.Add(category);
@@ -620,9 +647,9 @@ namespace CookBook.Tests
                 new Recipe
                 {
                     Id = 1,
-                    Title = "Шопска салата",
-                    Description = "Традиционна салата",
-                    Instructions = "Нарежете зеленчуците.",
+                    Title = "РЁРѕРїСЃРєР° СЃР°Р»Р°С‚Р°",
+                    Description = "РўСЂР°РґРёС†РёРѕРЅРЅР° СЃР°Р»Р°С‚Р°",
+                    Instructions = "РќР°СЂРµР¶РµС‚Рµ Р·РµР»РµРЅС‡СѓС†РёС‚Рµ.",
                     PreparationTimeMinutes = 15,
                     Servings = 2,
                     CategoryId = 1,
@@ -631,9 +658,9 @@ namespace CookBook.Tests
                 new Recipe
                 {
                     Id = 2,
-                    Title = "Изтрита рецепта",
-                    Description = "Изтрита рецепта",
-                    Instructions = "Няма значение.",
+                    Title = "РР·С‚СЂРёС‚Р° СЂРµС†РµРїС‚Р°",
+                    Description = "РР·С‚СЂРёС‚Р° СЂРµС†РµРїС‚Р°",
+                    Instructions = "РќСЏРјР° Р·РЅР°С‡РµРЅРёРµ.",
                     PreparationTimeMinutes = 20,
                     Servings = 2,
                     CategoryId = 1,
@@ -794,7 +821,7 @@ namespace CookBook.Tests
             var category = new Category
             {
                 Id = 1,
-                Name = "Салати"
+                Name = "РЎР°Р»Р°С‚Рё"
             };
 
             context.Categories.Add(category);
@@ -803,9 +830,9 @@ namespace CookBook.Tests
                 new Recipe
                 {
                     Id = 1,
-                    Title = "Шопска салата",
-                    Description = "Традиционна салата",
-                    Instructions = "Нарежете зеленчуците.",
+                    Title = "РЁРѕРїСЃРєР° СЃР°Р»Р°С‚Р°",
+                    Description = "РўСЂР°РґРёС†РёРѕРЅРЅР° СЃР°Р»Р°С‚Р°",
+                    Instructions = "РќР°СЂРµР¶РµС‚Рµ Р·РµР»РµРЅС‡СѓС†РёС‚Рµ.",
                     PreparationTimeMinutes = 15,
                     Servings = 2,
                     CategoryId = 1,
@@ -814,9 +841,9 @@ namespace CookBook.Tests
                 new Recipe
                 {
                     Id = 2,
-                    Title = "Изтрита рецепта",
-                    Description = "Изтрита рецепта",
-                    Instructions = "Няма значение.",
+                    Title = "РР·С‚СЂРёС‚Р° СЂРµС†РµРїС‚Р°",
+                    Description = "РР·С‚СЂРёС‚Р° СЂРµС†РµРїС‚Р°",
+                    Instructions = "РќСЏРјР° Р·РЅР°С‡РµРЅРёРµ.",
                     PreparationTimeMinutes = 20,
                     Servings = 2,
                     CategoryId = 1,

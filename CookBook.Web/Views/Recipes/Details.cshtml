@@ -1,9 +1,10 @@
-﻿@model CookBook.Data.Models.Recipe
+﻿
+@model CookBook.Data.Models.Recipe
 
 @{
     ViewData["Title"] = Model.Title;
 
-    var comments = ViewBag.Comments as IEnumerable<CookBook.Data.Models.Comment>;
+    var comments = ViewBag.Comments as IEnumerable<CookBook.Web.ViewModels.CommentViewModel>;
     var ratings = ViewBag.Ratings as IEnumerable<CookBook.Data.Models.Rating>;
 
     double averageRating = ViewBag.AverageRating != null
@@ -16,8 +17,6 @@
 
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var isAdministrator = User.IsInRole("Administrator");
-    var currentUserId = User.FindFirst(
-        System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
 
     var ingredients = Model.RecipeIngredients?
         .Where(ri => ri.Ingredient != null && !ri.Ingredient.IsDeleted)
@@ -148,6 +147,20 @@
 
             <h3>Коментари</h3>
 
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+
             @if (isAuthenticated)
             {
                 <a asp-controller="Comments"
@@ -169,9 +182,35 @@
                     <div class="card mb-2">
                         <div class="card-body">
                             <p>@comment.Content</p>
+
                             <small class="text-muted">
+                                Автор: @comment.UserName
+                                |
                                 @comment.CreatedOn.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
                             </small>
+
+                            @if (comment.CanDelete)
+                            {
+                                <form asp-controller="Comments"
+                                      asp-action="Delete"
+                                      method="post"
+                                      class="mt-2"
+                                      onsubmit="return confirm('Сигурни ли сте, че искате да изтриете този коментар?');">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@comment.Id" />
+
+                                    <input type="hidden"
+                                           name="recipeId"
+                                           value="@Model.Id" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-danger">
+                                        🗑 Изтрий
+                                    </button>
+                                </form>
+                            }
                         </div>
                     </div>
                 }
