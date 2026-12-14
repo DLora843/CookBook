@@ -68,7 +68,9 @@ else
 }
 
 // Handle HTTP status codes (404)
-app.UseStatusCodePagesWithReExecute("/Home/PageNotFound");
+app.UseStatusCodePagesWithReExecute(
+    "/Home/HandleStatusCode",
+    "?code={0}");
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
