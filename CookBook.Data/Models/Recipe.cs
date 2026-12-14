@@ -32,6 +32,7 @@ namespace CookBook.Data.Models
         public bool IsDeleted { get; set; } = false;
 
         public int CategoryId { get; set; }
+        public string? UserId { get; set; }
 
         public Category Category { get; set; } = null!;
 

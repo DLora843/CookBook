@@ -45,14 +45,9 @@ namespace CookBook.Web.Controllers
             var totalPages = (int)Math.Ceiling(
                 totalRecipes / (double)pageSize);
 
-            if (totalPages > 0)
-            {
-                page = Math.Clamp(page, 1, totalPages);
-            }
-            else
-            {
-                page = 1;
-            }
+            page = totalPages > 0
+                ? Math.Clamp(page, 1, totalPages)
+                : 1;
 
             var recipes = await _recipeService.GetFilteredPageAsync(
                 searchTerm,
@@ -122,29 +117,47 @@ namespace CookBook.Web.Controllers
             ViewBag.Categories = await _categoryService.GetAllAsync();
         }
 
-        // Добавяне на рецепта – за регистрирани потребители
         [Authorize]
         [HttpGet]
         public async Task<IActionResult> Create()
         {
             await LoadCategoriesAsync();
-            return View();
+
+            return View(new RecipeViewModel());
         }
 
         [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Recipe recipe)
+        public async Task<IActionResult> Create(RecipeViewModel model)
         {
-            ModelState.Remove(nameof(recipe.Category));
-
             if (!ModelState.IsValid)
             {
                 await LoadCategoriesAsync();
-                return View(recipe);
+                return View(model);
             }
 
-            recipe.CreatedOn = DateTime.UtcNow;
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Forbid();
+            }
+
+            var recipe = new Recipe
+            {
+                Title = model.Title,
+                Description = model.Description,
+                Instructions = model.Instructions,
+                PreparationTimeMinutes = model.PreparationTimeMinutes,
+                Servings = model.Servings,
+                ImageUrl = model.ImageUrl,
+                CategoryId = model.CategoryId,
+                UserId = userId,
+                CreatedOn = DateTime.UtcNow,
+                IsDeleted = false
+            };
 
             var result = await _recipeService.AddAsync(recipe);
 
@@ -155,13 +168,12 @@ namespace CookBook.Web.Controllers
                     "Рецептата не беше записана. Опитай отново.");
 
                 await LoadCategoriesAsync();
-                return View(recipe);
+                return View(model);
             }
 
             return RedirectToAction(nameof(Index));
         }
 
-        // Редактиране – само за администратор
         [Authorize(Roles = "Administrator")]
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
@@ -173,26 +185,33 @@ namespace CookBook.Web.Controllers
                 return NotFound();
             }
 
+            var model = new RecipeViewModel
+            {
+                Title = recipe.Title,
+                Description = recipe.Description,
+                Instructions = recipe.Instructions,
+                PreparationTimeMinutes = recipe.PreparationTimeMinutes,
+                Servings = recipe.Servings,
+                ImageUrl = recipe.ImageUrl,
+                CategoryId = recipe.CategoryId
+            };
+
             await LoadCategoriesAsync();
-            return View(recipe);
+
+            return View(model);
         }
 
         [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Recipe recipe)
+        public async Task<IActionResult> Edit(
+            int id,
+            RecipeViewModel model)
         {
-            if (id != recipe.Id)
-            {
-                return NotFound();
-            }
-
-            ModelState.Remove(nameof(recipe.Category));
-
             if (!ModelState.IsValid)
             {
                 await LoadCategoriesAsync();
-                return View(recipe);
+                return View(model);
             }
 
             var existingRecipe = await _recipeService.GetByIdAsync(id);
@@ -202,14 +221,14 @@ namespace CookBook.Web.Controllers
                 return NotFound();
             }
 
-            existingRecipe.Title = recipe.Title;
-            existingRecipe.Description = recipe.Description;
-            existingRecipe.Instructions = recipe.Instructions;
+            existingRecipe.Title = model.Title;
+            existingRecipe.Description = model.Description;
+            existingRecipe.Instructions = model.Instructions;
             existingRecipe.PreparationTimeMinutes =
-                recipe.PreparationTimeMinutes;
-            existingRecipe.Servings = recipe.Servings;
-            existingRecipe.ImageUrl = recipe.ImageUrl;
-            existingRecipe.CategoryId = recipe.CategoryId;
+                model.PreparationTimeMinutes;
+            existingRecipe.Servings = model.Servings;
+            existingRecipe.ImageUrl = model.ImageUrl;
+            existingRecipe.CategoryId = model.CategoryId;
 
             var result = await _recipeService.UpdateAsync(existingRecipe);
 
@@ -220,13 +239,12 @@ namespace CookBook.Web.Controllers
                     "Промените не бяха записани. Опитай отново.");
 
                 await LoadCategoriesAsync();
-                return View(recipe);
+                return View(model);
             }
 
             return RedirectToAction(nameof(Index));
         }
 
-        // Изтриване – само за администратор
         [Authorize(Roles = "Administrator")]
         [HttpPost]
         [ValidateAntiForgeryToken]

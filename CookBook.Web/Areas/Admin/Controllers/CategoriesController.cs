@@ -1,6 +1,7 @@
 ﻿
 using CookBook.Data.Models;
 using CookBook.Services.Interfaces;
+using CookBook.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -28,20 +29,25 @@ namespace CookBook.Web.Areas.Admin.Controllers
         [HttpGet]
         public IActionResult Create()
         {
-            return View();
+            return View(new CategoryViewModel());
         }
 
         // Добавяне на категория
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Category category)
+        public async Task<IActionResult> Create(CategoryViewModel model)
         {
-            ModelState.Remove(nameof(category.Recipes));
-
             if (!ModelState.IsValid)
             {
-                return View(category);
+                return View(model);
             }
+
+            var category = new Category
+            {
+                Name = model.Name,
+                Description = model.Description,
+                IsDeleted = false
+            };
 
             var result = await _categoryService.AddAsync(category);
 
@@ -51,7 +57,7 @@ namespace CookBook.Web.Areas.Admin.Controllers
                     string.Empty,
                     "Категорията не беше добавена.");
 
-                return View(category);
+                return View(model);
             }
 
             TempData["SuccessMessage"] = "Категорията е добавена успешно!";
@@ -70,24 +76,28 @@ namespace CookBook.Web.Areas.Admin.Controllers
                 return NotFound();
             }
 
-            return View(category);
+            var model = new CategoryViewModel
+            {
+                Name = category.Name,
+                Description = category.Description
+            };
+
+            ViewBag.CategoryId = id;
+
+            return View(model);
         }
 
         // Запазване на редакциите
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Category category)
+        public async Task<IActionResult> Edit(
+            int id,
+            CategoryViewModel model)
         {
-            if (id != category.Id)
-            {
-                return NotFound();
-            }
-
-            ModelState.Remove(nameof(category.Recipes));
-
             if (!ModelState.IsValid)
             {
-                return View(category);
+                ViewBag.CategoryId = id;
+                return View(model);
             }
 
             var existingCategory = await _categoryService.GetByIdAsync(id);
@@ -97,8 +107,8 @@ namespace CookBook.Web.Areas.Admin.Controllers
                 return NotFound();
             }
 
-            existingCategory.Name = category.Name;
-            existingCategory.Description = category.Description;
+            existingCategory.Name = model.Name;
+            existingCategory.Description = model.Description;
 
             var result = await _categoryService.UpdateAsync(existingCategory);
 
@@ -108,7 +118,8 @@ namespace CookBook.Web.Areas.Admin.Controllers
                     string.Empty,
                     "Промените не бяха запазени.");
 
-                return View(category);
+                ViewBag.CategoryId = id;
+                return View(model);
             }
 
             TempData["SuccessMessage"] = "Категорията е редактирана успешно!";

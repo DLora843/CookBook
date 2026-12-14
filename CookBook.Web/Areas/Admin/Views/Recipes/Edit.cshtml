@@ -1,4 +1,4 @@
-﻿@model CookBook.Data.Models.Recipe
+﻿@model CookBook.Web.ViewModels.RecipeViewModel
 
 @{
     ViewData["Title"] = "Редактиране на рецепта";
@@ -10,10 +10,10 @@
     <form asp-area="Admin"
           asp-controller="Recipes"
           asp-action="Edit"
-          asp-route-id="@Model.Id"
+          asp-route-id="@ViewBag.RecipeId"
           method="post">
 
-        <input type="hidden" asp-for="Id" />
+
 
         <div asp-validation-summary="ModelOnly"
              class="text-danger mb-3">
