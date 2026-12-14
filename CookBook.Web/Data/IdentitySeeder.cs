@@ -38,19 +38,21 @@ namespace CookBook.Web.Data
             IServiceProvider serviceProvider,
             IConfiguration configuration)
         {
-            var userManager =
-                serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
-
             var email = configuration["SeedAdmin:Email"];
             var password = configuration["SeedAdmin:Password"];
 
             if (string.IsNullOrWhiteSpace(email) ||
                 string.IsNullOrWhiteSpace(password))
             {
-                throw new InvalidOperationException(
-                    "Липсва конфигурация за началния администратор. " +
-                    "Настройте SeedAdmin:Email и SeedAdmin:Password.");
+                Console.WriteLine(
+                    "SeedAdmin configuration is missing. " +
+                    "Administrator account was not created.");
+
+                return;
             }
+
+            var userManager =
+                serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
 
             var user = await userManager.FindByEmailAsync(email);
 
