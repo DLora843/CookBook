@@ -21,36 +21,69 @@ namespace CookBook.Web.Data
             {
                 if (!await roleManager.RoleExistsAsync(role))
                 {
-                    await roleManager.CreateAsync(new IdentityRole(role));
+                    var result = await roleManager.CreateAsync(
+                        new IdentityRole(role));
+
+                    if (!result.Succeeded)
+                    {
+                        throw new InvalidOperationException(
+                            string.Join(", ",
+                                result.Errors.Select(e => e.Description)));
+                    }
                 }
             }
         }
 
         public static async Task SeedAdministratorAsync(
-            IServiceProvider serviceProvider)
+            IServiceProvider serviceProvider,
+            IConfiguration configuration)
         {
             var userManager =
                 serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
 
-            var user = await userManager.FindByEmailAsync(
-                "elenim98@gmail.com");
+            var email = configuration["SeedAdmin:Email"];
+            var password = configuration["SeedAdmin:Password"];
+
+            if (string.IsNullOrWhiteSpace(email) ||
+                string.IsNullOrWhiteSpace(password))
+            {
+                throw new InvalidOperationException(
+                    "Липсва конфигурация за началния администратор. " +
+                    "Настройте SeedAdmin:Email и SeedAdmin:Password.");
+            }
+
+            var user = await userManager.FindByEmailAsync(email);
 
             if (user == null)
             {
-                throw new InvalidOperationException(
-                    "Администраторският акаунт не е намерен.");
+                user = new IdentityUser
+                {
+                    UserName = email,
+                    Email = email,
+                    EmailConfirmed = true
+                };
+
+                var createResult =
+                    await userManager.CreateAsync(user, password);
+
+                if (!createResult.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        string.Join(", ",
+                            createResult.Errors.Select(e => e.Description)));
+                }
             }
 
             if (!await userManager.IsInRoleAsync(user, "Administrator"))
             {
-                var result = await userManager.AddToRoleAsync(
+                var roleResult = await userManager.AddToRoleAsync(
                     user, "Administrator");
 
-                if (!result.Succeeded)
+                if (!roleResult.Succeeded)
                 {
                     throw new InvalidOperationException(
                         string.Join(", ",
-                            result.Errors.Select(e => e.Description)));
+                            roleResult.Errors.Select(e => e.Description)));
                 }
             }
         }

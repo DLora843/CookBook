@@ -1,4 +1,3 @@
-
 using CookBook.Data;
 using CookBook.Services.Implementations;
 using CookBook.Services.Interfaces;
@@ -51,7 +50,9 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
 
     await IdentitySeeder.SeedRolesAsync(services);
-    await IdentitySeeder.SeedAdministratorAsync(services);
+    await IdentitySeeder.SeedAdministratorAsync(
+        services,
+        app.Configuration);
 }
 
 // Configure HTTP request pipeline
