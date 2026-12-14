@@ -29,6 +29,8 @@ namespace CookBook.Services.Implementations
             return await _context.Recipes
                 .Where(r => !r.IsDeleted && r.Id == id)
                 .Include(r => r.Category)
+                .Include(r => r.RecipeIngredients)
+                    .ThenInclude(ri => ri.Ingredient)
                 .FirstOrDefaultAsync();
         }
 
