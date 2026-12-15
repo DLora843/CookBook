@@ -1,3 +1,4 @@
+
 using CookBook.Data;
 using CookBook.Data.Models;
 using CookBook.Services.Implementations;
@@ -5,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CookBook.Tests
 {
-public class CategoryServiceTests
+    public class CategoryServiceTests
     {
         private static ApplicationDbContext CreateContext()
         {
@@ -44,7 +45,12 @@ public class CategoryServiceTests
         {
             using var context = CreateContext();
 
-            context.Categories.Add(new Category { Id = 1, Name = "Салати" });
+            context.Categories.Add(new Category
+            {
+                Id = 1,
+                Name = "Салати"
+            });
+
             await context.SaveChangesAsync();
 
             var service = new CategoryService(context);
@@ -94,11 +100,78 @@ public class CategoryServiceTests
         }
 
         [Fact]
+        public async Task AddAsync_ShouldRejectDuplicateCategory()
+        {
+            using var context = CreateContext();
+
+            context.Categories.Add(new Category
+            {
+                Name = "Салати"
+            });
+
+            await context.SaveChangesAsync();
+
+            var service = new CategoryService(context);
+
+            var result = await service.AddAsync(new Category
+            {
+                Name = "Салати"
+            });
+
+            Assert.False(result);
+            Assert.Equal(1, await context.Categories.CountAsync());
+        }
+
+        [Fact]
+        public async Task AddAsync_ShouldRejectDuplicateCategoryIgnoringCase()
+        {
+            using var context = CreateContext();
+
+            context.Categories.Add(new Category
+            {
+                Name = "Салати"
+            });
+
+            await context.SaveChangesAsync();
+
+            var service = new CategoryService(context);
+
+            var result = await service.AddAsync(new Category
+            {
+                Name = "САЛАТИ"
+            });
+
+            Assert.False(result);
+            Assert.Equal(1, await context.Categories.CountAsync());
+        }
+
+        [Fact]
+        public async Task AddAsync_ShouldRejectEmptyCategoryName()
+        {
+            using var context = CreateContext();
+
+            var service = new CategoryService(context);
+
+            var result = await service.AddAsync(new Category
+            {
+                Name = "   "
+            });
+
+            Assert.False(result);
+            Assert.Empty(await context.Categories.ToListAsync());
+        }
+
+        [Fact]
         public async Task UpdateAsync_ShouldUpdateCategory()
         {
             using var context = CreateContext();
 
-            var category = new Category { Id = 1, Name = "Салати" };
+            var category = new Category
+            {
+                Id = 1,
+                Name = "Салати"
+            };
+
             context.Categories.Add(category);
             await context.SaveChangesAsync();
 
@@ -109,7 +182,40 @@ public class CategoryServiceTests
             var result = await service.UpdateAsync(category);
 
             Assert.True(result);
-            Assert.Equal("Нови салати", (await context.Categories.FindAsync(1))!.Name);
+            Assert.Equal(
+                "Нови салати",
+                (await context.Categories.FindAsync(1))!.Name);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ShouldRejectDuplicateCategoryName()
+        {
+            using var context = CreateContext();
+
+            context.Categories.AddRange(
+                new Category { Id = 1, Name = "Салати" },
+                new Category { Id = 2, Name = "Супи" }
+            );
+
+            await context.SaveChangesAsync();
+
+            var service = new CategoryService(context);
+
+            var category = await context.Categories.FindAsync(2);
+
+            Assert.NotNull(category);
+
+            category.Name = "Салати";
+
+            var result = await service.UpdateAsync(category);
+
+            Assert.False(result);
+
+            var savedCategory = await context.Categories
+                .AsNoTracking()
+                .FirstAsync(c => c.Id == 2);
+
+            Assert.Equal("Супи", savedCategory.Name);
         }
 
         [Fact]
@@ -117,7 +223,12 @@ public class CategoryServiceTests
         {
             using var context = CreateContext();
 
-            context.Categories.Add(new Category { Id = 1, Name = "Салати" });
+            context.Categories.Add(new Category
+            {
+                Id = 1,
+                Name = "Салати"
+            });
+
             await context.SaveChangesAsync();
 
             var service = new CategoryService(context);

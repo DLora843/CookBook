@@ -33,11 +33,32 @@ namespace CookBook.Services.Implementations
         {
             return await _context.Categories
                 .Include(c => c.Recipes)
-                .FirstOrDefaultAsync(c => c.Id == id && !c.IsDeleted);
+                .FirstOrDefaultAsync(c =>
+                    c.Id == id && !c.IsDeleted);
         }
 
         public async Task<bool> AddAsync(Category category)
         {
+            if (string.IsNullOrWhiteSpace(category.Name))
+            {
+                return false;
+            }
+
+            var normalizedName = category.Name.Trim().ToLower();
+
+            var exists = await _context.Categories
+                .AnyAsync(c =>
+                    !c.IsDeleted &&
+                    c.Name.ToLower() == normalizedName);
+
+            if (exists)
+            {
+                return false;
+            }
+
+            category.Name = category.Name.Trim();
+            category.IsDeleted = false;
+
             await _context.Categories.AddAsync(category);
 
             return await _context.SaveChangesAsync() > 0;
@@ -45,6 +66,26 @@ namespace CookBook.Services.Implementations
 
         public async Task<bool> UpdateAsync(Category category)
         {
+            if (string.IsNullOrWhiteSpace(category.Name))
+            {
+                return false;
+            }
+
+            var normalizedName = category.Name.Trim().ToLower();
+
+            var exists = await _context.Categories
+                .AnyAsync(c =>
+                    !c.IsDeleted &&
+                    c.Id != category.Id &&
+                    c.Name.ToLower() == normalizedName);
+
+            if (exists)
+            {
+                return false;
+            }
+
+            category.Name = category.Name.Trim();
+
             _context.Categories.Update(category);
 
             return await _context.SaveChangesAsync() > 0;
@@ -53,7 +94,8 @@ namespace CookBook.Services.Implementations
         public async Task<bool> DeleteAsync(int id)
         {
             var category = await _context.Categories
-                .FirstOrDefaultAsync(c => c.Id == id && !c.IsDeleted);
+                .FirstOrDefaultAsync(c =>
+                    c.Id == id && !c.IsDeleted);
 
             if (category == null)
             {
