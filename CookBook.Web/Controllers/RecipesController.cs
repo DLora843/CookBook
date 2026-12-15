@@ -95,6 +95,11 @@ namespace CookBook.Web.Controllers
 
             var isAdministrator = User.IsInRole("Administrator");
 
+            ViewBag.CanManageRecipe =
+                isAdministrator ||
+                (!string.IsNullOrWhiteSpace(currentUserId) &&
+                 recipe.UserId == currentUserId);
+
             ViewBag.Comments = comments.Select(c => new CommentViewModel
             {
                 Id = c.Id,
@@ -115,6 +120,20 @@ namespace CookBook.Web.Controllers
         private async Task LoadCategoriesAsync()
         {
             ViewBag.Categories = await _categoryService.GetAllAsync();
+        }
+
+        private bool CanManageRecipe(Recipe recipe)
+        {
+            if (User.IsInRole("Administrator"))
+            {
+                return true;
+            }
+
+            var currentUserId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            return !string.IsNullOrWhiteSpace(currentUserId) &&
+                   recipe.UserId == currentUserId;
         }
 
         [Authorize]
@@ -174,7 +193,7 @@ namespace CookBook.Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [Authorize(Roles = "Administrator")]
+        [Authorize]
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -183,6 +202,11 @@ namespace CookBook.Web.Controllers
             if (recipe == null)
             {
                 return NotFound();
+            }
+
+            if (!CanManageRecipe(recipe))
+            {
+                return Forbid();
             }
 
             var model = new RecipeViewModel
@@ -201,24 +225,29 @@ namespace CookBook.Web.Controllers
             return View(model);
         }
 
-        [Authorize(Roles = "Administrator")]
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             int id,
             RecipeViewModel model)
         {
-            if (!ModelState.IsValid)
-            {
-                await LoadCategoriesAsync();
-                return View(model);
-            }
-
             var existingRecipe = await _recipeService.GetByIdAsync(id);
 
             if (existingRecipe == null)
             {
                 return NotFound();
+            }
+
+            if (!CanManageRecipe(existingRecipe))
+            {
+                return Forbid();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await LoadCategoriesAsync();
+                return View(model);
             }
 
             existingRecipe.Title = model.Title;
@@ -245,7 +274,7 @@ namespace CookBook.Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [Authorize(Roles = "Administrator")]
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
@@ -255,6 +284,11 @@ namespace CookBook.Web.Controllers
             if (recipe == null)
             {
                 return NotFound();
+            }
+
+            if (!CanManageRecipe(recipe))
+            {
+                return Forbid();
             }
 
             var result = await _recipeService.DeleteAsync(id);
