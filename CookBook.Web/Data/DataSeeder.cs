@@ -13,6 +13,163 @@ namespace CookBook.Web.Data
             var context = serviceProvider
                 .GetRequiredService<ApplicationDbContext>();
 
+            // 1. Добавяне на категории
+            var categories = new[]
+            {
+                new Category
+                {
+                    Name = "Салати",
+                    Description = "Свежи и вкусни салати."
+                },
+                new Category
+                {
+                    Name = "Супи",
+                    Description = "Традиционни и домашни супи."
+                },
+                new Category
+                {
+                    Name = "Основни ястия",
+                    Description = "Разнообразни основни ястия."
+                },
+                new Category
+                {
+                    Name = "Десерти",
+                    Description = "Домашни сладкиши и десерти."
+                }
+            };
+
+            foreach (var category in categories)
+            {
+                var exists = await context.Categories
+                    .AnyAsync(c =>
+                        !c.IsDeleted &&
+                        c.Name.ToLower() == category.Name.ToLower());
+
+                if (!exists)
+                {
+                    context.Categories.Add(category);
+                }
+            }
+
+            await context.SaveChangesAsync();
+
+            // 2. Зареждане на активните категории
+            var activeCategories = await context.Categories
+                .Where(c => !c.IsDeleted)
+                .ToListAsync();
+
+            var categoryIds = activeCategories
+                .GroupBy(
+                    c => c.Name,
+                    StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group.First().Id,
+                    StringComparer.OrdinalIgnoreCase);
+
+            // Проверка дали всички необходими категории съществуват
+            var requiredCategories = new[]
+            {
+                "Салати",
+                "Супи",
+                "Основни ястия",
+                "Десерти"
+            };
+
+            foreach (var categoryName in requiredCategories)
+            {
+                if (!categoryIds.ContainsKey(categoryName))
+                {
+                    throw new InvalidOperationException(
+                        $"Липсва активна категория: {categoryName}");
+                }
+            }
+
+            // 3. Начални рецепти
+            var recipes = new[]
+            {
+                new Recipe
+                {
+                    Title = "Шопска салата",
+                    Description = "Традиционна българска салата с домати, краставици, чушки и сирене.",
+                    Instructions = "Измийте и нарежете доматите, краставиците и чушките. Добавете нарязания лук и натрошеното сирене. Разбъркайте и сервирайте.",
+                    PreparationTimeMinutes = 15,
+                    Servings = 2,
+                    CategoryId = categoryIds["Салати"]
+                },
+                new Recipe
+                {
+                    Title = "Домашна баница",
+                    Description = "Вкусна домашна баница със сирене и готови кори.",
+                    Instructions = "Разбийте яйцата и добавете натрошеното сирене и киселото мляко. Наредете корите с плънката и печете до златист цвят.",
+                    PreparationTimeMinutes = 50,
+                    Servings = 6,
+                    CategoryId = categoryIds["Основни ястия"]
+                },
+                new Recipe
+                {
+                    Title = "Пухкави домашни палачинки",
+                    Description = "Лесни и пухкави палачинки за вкусна закуска.",
+                    Instructions = "Смесете брашното, яйцата, киселото мляко и захарта. Разбъркайте до гладка смес. Изпечете палачинките от двете страни в загрят тиган.",
+                    PreparationTimeMinutes = 25,
+                    Servings = 4,
+                    CategoryId = categoryIds["Десерти"]
+                },
+                new Recipe
+                {
+                    Title = "Крем супа от картофи",
+                    Description = "Нежна домашна крем супа от картофи, моркови и масло.",
+                    Instructions = "Обелете и нарежете картофите, морковите и лука. Сварете зеленчуците до омекване. Добавете маслото и пасирайте до гладка консистенция.",
+                    PreparationTimeMinutes = 35,
+                    Servings = 4,
+                    CategoryId = categoryIds["Супи"]
+                },
+                new Recipe
+                {
+                    Title = "Домашна пица",
+                    Description = "Домашна пица с ароматно тесто, домати и сирене.",
+                    Instructions = "Пригответе тесто от брашно, вода и олио. Разточете го, добавете доматите и сиренето. Печете в предварително загрята фурна до готовност.",
+                    PreparationTimeMinutes = 60,
+                    Servings = 4,
+                    CategoryId = categoryIds["Основни ястия"]
+                },
+                new Recipe
+                {
+                    Title = "Пилешка супа",
+                    Description = "Класическа домашна пилешка супа със зеленчуци.",
+                    Instructions = "Сварете пилешкото месо. Добавете нарязаните моркови, картофи и лук. Варете до омекване на зеленчуците и готовност на месото.",
+                    PreparationTimeMinutes = 45,
+                    Servings = 5,
+                    CategoryId = categoryIds["Супи"]
+                },
+                new Recipe
+                {
+                    Title = "Шоколадов кекс",
+                    Description = "Ароматен домашен шоколадов кекс с какао и масло.",
+                    Instructions = "Разбийте яйцата със захарта. Добавете брашното, какаото и разтопеното масло. Изсипете сместа във форма и печете до готовност.",
+                    PreparationTimeMinutes = 45,
+                    Servings = 8,
+                    CategoryId = categoryIds["Десерти"]
+                }
+            };
+
+            // 4. Добавяне на рецепти, ако липсват
+            foreach (var recipe in recipes)
+            {
+                var exists = await context.Recipes
+                    .AnyAsync(r =>
+                        !r.IsDeleted &&
+                        r.Title.ToLower() == recipe.Title.ToLower());
+
+                if (!exists)
+                {
+                    context.Recipes.Add(recipe);
+                }
+            }
+
+            await context.SaveChangesAsync();
+
+            // 5. Добавяне на съставки
             var ingredients = new[]
             {
                 new Ingredient { Name = "Домати", Unit = "г" },
@@ -37,6 +194,7 @@ namespace CookBook.Web.Data
             {
                 var exists = await context.Ingredients
                     .AnyAsync(i =>
+                        !i.IsDeleted &&
                         i.Name.ToLower() == ingredient.Name.ToLower());
 
                 if (!exists)
@@ -47,14 +205,26 @@ namespace CookBook.Web.Data
 
             await context.SaveChangesAsync();
 
-            var ingredientIds = await context.Ingredients
+            // 6. Зареждане на активните съставки
+            var activeIngredients = await context.Ingredients
                 .Where(i => !i.IsDeleted)
-                .ToDictionaryAsync(i => i.Name, i => i.Id);
+                .ToListAsync();
 
-            var recipes = await context.Recipes
+            var ingredientIds = activeIngredients
+                .GroupBy(
+                    i => i.Name,
+                    StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group.First().Id,
+                    StringComparer.OrdinalIgnoreCase);
+
+            // 7. Зареждане на активните рецепти
+            var seededRecipes = await context.Recipes
                 .Where(r => !r.IsDeleted)
                 .ToListAsync();
 
+            // 8. Съставки за всяка рецепта
             var recipeIngredients = new Dictionary<string,
                 (string Name, decimal Quantity, string Unit)[]>
             {
@@ -117,7 +287,8 @@ namespace CookBook.Web.Data
                 }
             };
 
-            foreach (var recipe in recipes)
+            // 9. Свързване на съставките с рецептите
+            foreach (var recipe in seededRecipes)
             {
                 if (!recipeIngredients.TryGetValue(
                     recipe.Title, out var items))

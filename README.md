@@ -1,4 +1,4 @@
-﻿# ASP.NET Advanced Individual Project – CookBook Recipe Management Web Application
+# ASP.NET Advanced Individual Project – CookBook Recipe Management Web Application
 
 ## About
 
@@ -26,6 +26,7 @@ The application also provides an administrator area for managing recipes and cat
 ## Main Features
 
 ### Recipe Management
+
 - Browse available recipes.
 - Search recipes by title.
 - Filter recipes by category.
@@ -34,18 +35,22 @@ The application also provides an administrator area for managing recipes and cat
 - View preparation time and number of servings.
 - View required ingredients, quantities, and units.
 - Create recipes as an authenticated user.
+- Recipe owners can edit and delete their own recipes.
 - Administrators can edit and delete recipes.
 
 ### Categories
+
 - Browse recipe categories.
 - Administrators can create, edit, and delete categories.
 
 ### Ingredients
+
 - Store ingredients and their measurement units.
 - Associate ingredients with recipes through the RecipeIngredient entity.
 - Display ingredient quantities and measurement units on recipe details pages.
 
 ### User Interaction
+
 - Add recipes to favorites.
 - Rate recipes.
 - Add comments to recipes.
@@ -54,19 +59,24 @@ The application also provides an administrator area for managing recipes and cat
 - Allow administrators to delete comments.
 
 ### Authentication and Authorization
+
 - ASP.NET Core Identity authentication.
 - User and Administrator roles.
 - Role-based access to administrative functionality.
 - Recipe creation associated with the authenticated user.
-- Recipe and category forms use dedicated ViewModels to limit overposting.
+- Recipe ownership checks for editing and deleting recipes.
+- Recipe and Category forms use dedicated ViewModels to limit overposting.
 
 ### Error Handling
+
 - Custom error handling.
 - Custom 404 Not Found page.
 - HTTP status code handling.
 
 ### Data Management
+
 - Soft deletion for supported entities.
+- Initial category and recipe data seeding.
 - Initial ingredient data seeding.
 - Initial recipe-ingredient relationship seeding.
 - Identity role and optional administrator seeding.
@@ -202,11 +212,18 @@ If the configured account does not exist, it is created and assigned the Adminis
 
 Do not store administrator credentials in source control.
 
-### Ingredient Seeding
+### Application Data Seeding
 
-The DataSeeder adds 16 initial ingredients when they do not already exist.
+The DataSeeder adds initial application data during startup. It checks for existing records to avoid creating duplicates when the application starts again.
 
-It also creates recipe-ingredient relationships, including quantities and measurement units, for the following existing recipes:
+The seeder creates four initial categories when they do not already exist:
+
+- Салати
+- Супи
+- Основни ястия
+- Десерти
+
+It also adds seven sample recipes:
 
 - Шопска салата
 - Домашна баница
@@ -216,9 +233,9 @@ It also creates recipe-ingredient relationships, including quantities and measur
 - Пилешка супа
 - Шоколадов кекс
 
-The seeder checks for existing ingredients and relationships to avoid duplicates when the application starts again.
+In addition, the seeder adds 16 initial ingredients and 30 recipe-ingredient relationships, including quantities and measurement units.
 
-The DataSeeder does not create categories or recipes. The corresponding recipes must already exist for their ingredient relationships to be added.
+Existing active categories, recipes, ingredients, and relationships are checked before new records are inserted.
 
 ## Testing
 
