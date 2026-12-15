@@ -1,111 +1,118 @@
+﻿# ASP.NET Advanced Individual Project – CookBook Recipe Management Web Application
 
-# ASP.NET Advanced Individual Project – CookBook Recipe Management Web Application
+## About
 
-## About the Project
+CookBook is an ASP.NET Core MVC web application for sharing and managing cooking recipes.
 
-CookBook is an ASP.NET Core MVC web application for discovering, creating, managing, and sharing recipes.
+Users can browse recipes, search and filter them by category, view preparation instructions and ingredients, add recipes to their favorites, leave comments, and rate recipes.
 
-The application provides a user-friendly and responsive interface where users can browse recipes, search by title, filter by category, save favorite dishes, leave comments, and rate recipes.
+The application also provides an administrator area for managing recipes and categories.
 
-The project was developed as an Individual Project for the **SoftUni ASP.NET Advanced – October 2026** course.
-
-**GitHub Repository:** https://github.com/DLora843/CookBook
-
----
-
-## Technologies Used
+## Technologies
 
 - C#
-- ASP.NET Core MVC (.NET 8)
+- .NET 8
+- ASP.NET Core MVC
 - Entity Framework Core 8
 - Microsoft SQL Server
 - ASP.NET Core Identity
-- Role-based Authorization
-- Razor Views and Partial Views
+- Razor Views
 - Bootstrap
-- HTML5 and CSS3
-- JavaScript
-- Dependency Injection
 - xUnit
-- EF Core InMemory Provider
+- Entity Framework Core InMemory Provider
 - Coverlet
 - ReportGenerator
 
----
-
 ## Main Features
 
-### Public Area
-
-- Home page with recipe categories.
-- Browse all available recipes.
+### Recipe Management
+- Browse available recipes.
 - Search recipes by title.
 - Filter recipes by category.
-- Pagination.
-- View recipe details.
-- View preparation time and servings.
-- View average recipe ratings.
-- Read comments and ratings.
+- Paginate recipe listings.
+- View recipe descriptions and preparation instructions.
+- View preparation time and number of servings.
+- View required ingredients, quantities, and units.
+- Create recipes as an authenticated user.
+- Administrators can edit and delete recipes.
 
-### Registered Users
+### Categories
+- Browse recipe categories.
+- Administrators can create, edit, and delete categories.
 
-- User registration and login.
-- Create recipes.
-- Add and remove recipes from favorites.
-- Comment on recipes.
+### Ingredients
+- Store ingredients and their measurement units.
+- Associate ingredients with recipes through the RecipeIngredient entity.
+- Display ingredient quantities and measurement units on recipe details pages.
+
+### User Interaction
+- Add recipes to favorites.
 - Rate recipes.
+- Add comments to recipes.
+- Display comment authors.
+- Allow users to delete their own comments.
+- Allow administrators to delete comments.
 
-### Administrator Area
+### Authentication and Authorization
+- ASP.NET Core Identity authentication.
+- User and Administrator roles.
+- Role-based access to administrative functionality.
+- Recipe creation associated with the authenticated user.
+- Recipe and category forms use dedicated ViewModels to limit overposting.
 
-- Protected administrator dashboard.
-- Manage recipes – create, edit, and delete.
-- Manage categories – create, edit, and delete.
-- Restricted access using the Administrator role.
+### Error Handling
+- Custom error handling.
+- Custom 404 Not Found page.
+- HTTP status code handling.
 
-### Additional Features
-
-- Role-based authentication and authorization.
-- Model validation.
-- Custom 404 and 500 error pages.
-- Responsive user interface.
-- Seeded initial data.
-- Dependency Injection.
-- Search, filtering, and pagination.
-- Soft deletion of recipes, categories, and comments.
-- Separation of Data, Services, Tests, and Web projects.
-
----
+### Data Management
+- Soft deletion for supported entities.
+- Initial ingredient data seeding.
+- Initial recipe-ingredient relationship seeding.
+- Identity role and optional administrator seeding.
 
 ## Project Structure
 
 ```text
 CookBook
+│
 ├── CookBook.Data
 │   ├── Data
 │   └── Models
+│
 ├── CookBook.Services
 │   ├── Interfaces
 │   └── Implementations
+│
 ├── CookBook.Tests
+│   ├── RecipeServiceTests.cs
+│   ├── CategoryServiceTests.cs
+│   ├── CommentServiceTests.cs
+│   ├── FavoriteServiceTests.cs
+│   └── RatingServiceTests.cs
+│
 ├── CookBook.Web
 │   ├── Areas
+│   │   └── Admin
 │   ├── Controllers
 │   ├── Data
-│   ├── Models
 │   ├── ViewModels
 │   ├── Views
 │   └── wwwroot
+│
 ├── CookBook.sln
 └── README.md
 ```
 
----
+## Architecture and Services
 
-## Database
+The application follows a layered structure.
 
-The application uses Microsoft SQL Server and Entity Framework Core Code First.
+### CookBook.Data
 
-Main entities:
+Contains the Entity Framework Core database context and domain entities.
+
+The main entities are:
 
 - Category
 - Recipe
@@ -115,81 +122,202 @@ Main entities:
 - Rating
 - Favorite
 
-ASP.NET Core Identity is used for user authentication and authorization.
+### CookBook.Services
 
-The application supports two roles:
+Contains service interfaces and their implementations.
+
+The application uses five services:
+
+- **RecipeService** – handles recipe-related operations.
+- **CategoryService** – handles category-related operations.
+- **CommentService** – handles comment-related operations, including ownership checks for deletion.
+- **FavoriteService** – handles users' favorite recipes.
+- **RatingService** – handles recipe ratings.
+
+### CookBook.Web
+
+Contains the MVC application, controllers, Razor views, ViewModels, Identity configuration, and application startup configuration.
+
+### CookBook.Tests
+
+Contains unit tests organized into separate files by service.
+
+## Validation
+
+Data annotations are used to validate domain entities and form ViewModels.
+
+The main validation rules include:
+
+| Entity / ViewModel | Validation |
+|---|---|
+| Category | Required name, maximum 50 characters; description up to 200 characters |
+| Recipe | Required title (100 characters), description (1000 characters), and instructions |
+| Recipe | Preparation time: 1–600 minutes |
+| Recipe | Servings: 1–50 |
+| Recipe | Image URL: maximum 500 characters |
+| Comment | Required content, maximum 1000 characters |
+| Rating | Value between 1 and 5 |
+| Ingredient | Required name, maximum 100 characters; unit up to 50 characters |
+| RecipeIngredient | Quantity between 0.01 and 100000; required unit up to 30 characters |
+
+Recipe and Category forms use dedicated ViewModels instead of binding the domain entities directly.
+
+## Database
+
+The application uses Microsoft SQL Server with Entity Framework Core.
+
+The database contains the following main entities:
+
+- Category
+- Recipe
+- Ingredient
+- RecipeIngredient
+- Comment
+- Rating
+- Favorite
+
+The RecipeIngredient entity represents the many-to-many relationship between recipes and ingredients and stores the quantity and measurement unit.
+
+The application uses Entity Framework Core migrations. The migrations assembly is CookBook.Web.
+
+## Initial Data Seeding
+
+The application performs data seeding during startup.
+
+### Identity Seeding
+
+The Identity seeder creates the following roles if they do not already exist:
 
 - User
 - Administrator
 
----
+Administrator account creation is optional and is configured through application configuration:
 
-## Testing and Code Coverage
+- SeedAdmin:Email
+- SeedAdmin:Password
 
-The project includes unit tests written with xUnit.
+If either setting is missing, the application logs a message and skips administrator account creation.
 
-Latest verified test results:
+If the configured account does not exist, it is created and assigned the Administrator role. If it already exists, the role is assigned when necessary.
 
-- Total tests: 44
-- Passed: 44
+Do not store administrator credentials in source control.
+
+### Ingredient Seeding
+
+The DataSeeder adds 16 initial ingredients when they do not already exist.
+
+It also creates recipe-ingredient relationships, including quantities and measurement units, for the following existing recipes:
+
+- Шопска салата
+- Домашна баница
+- Пухкави домашни палачинки
+- Крем супа от картофи
+- Домашна пица
+- Пилешка супа
+- Шоколадов кекс
+
+The seeder checks for existing ingredients and relationships to avoid duplicates when the application starts again.
+
+The DataSeeder does not create categories or recipes. The corresponding recipes must already exist for their ingredient relationships to be added.
+
+## Testing
+
+The project uses xUnit for unit testing.
+
+Tests are organized into separate files according to the service being tested:
+
+- RecipeServiceTests
+- CategoryServiceTests
+- CommentServiceTests
+- FavoriteServiceTests
+- RatingServiceTests
+
+Latest verified test result:
+
+- Total tests: 45
+- Passed: 45
 - Failed: 0
-- Skipped: 0
 
-### Code Coverage
+To run the tests:
 
-- CookBook.Services Line Coverage: 94.6%
-- CookBook.Services Branch Coverage: 89.2%
-- Overall Line Coverage: 91.6%
+```bash
+dotnet test
+```
 
-Code coverage was measured using Coverlet and ReportGenerator.
+To build the solution:
 
----
+```bash
+dotnet build
+```
 
-## Running the Project
+## Getting Started
 
-### Requirements
+### Prerequisites
 
 - Visual Studio 2022
 - .NET 8 SDK
 - Microsoft SQL Server
+- Entity Framework Core tools
 
-### Setup Instructions
+### 1. Clone the repository
 
-1. Clone the repository:
+```bash
+git clone https://github.com/DLora843/CookBook.git
+cd CookBook
+```
 
-   ```bash
-   git clone https://github.com/DLora843/CookBook.git
-   ```
+### 2. Open the solution
 
-2. Open `CookBook.sln` in Visual Studio.
+Open `CookBook.sln` in Visual Studio 2022.
 
-3. Configure the SQL Server connection string in:
+Set `CookBook.Web` as the startup project.
 
-   `CookBook.Web/appsettings.json`
+### 3. Configure the database connection
 
-4. Set `CookBook.Web` as the startup project.
+Update the `DefaultConnection` connection string in:
 
-5. Open Package Manager Console and select `CookBook.Web` as the Default Project.
+`CookBook.Web/appsettings.json`
 
-6. Apply database migrations:
+Use a connection string appropriate for your local SQL Server installation.
 
-   ```powershell
-   Update-Database
-   ```
+### 4. Configure administrator seeding (optional)
 
-7. Run the application from Visual Studio or use:
+Open a terminal in the project directory and run:
 
-   ```bash
-   dotnet run --project CookBook.Web
-   ```
+```bash
+dotnet user-secrets set "SeedAdmin:Email" "your-admin-email@example.com" --project CookBook.Web
+dotnet user-secrets set "SeedAdmin:Password" "your-admin-password" --project CookBook.Web
+```
 
----
+Use your own secure administrator credentials. Do not commit passwords or secrets to Git.
+
+### 5. Apply database migrations
+
+In Visual Studio, open Package Manager Console.
+
+Set the Default project to `CookBook.Web` and execute:
+
+```powershell
+Update-Database
+```
+
+Alternatively, use the .NET CLI:
+
+```bash
+dotnet ef database update --project CookBook.Web --startup-project CookBook.Web
+```
+
+### 6. Run the application
+
+Start the application using Visual Studio or execute:
+
+```bash
+dotnet run --project CookBook.Web
+```
 
 ## Author
 
-Developed as an Individual Project for the **SoftUni ASP.NET Advanced – October 2026** course.
-
----
+ASP.NET Advanced Individual Project – October 2026.
 
 ## License
 
