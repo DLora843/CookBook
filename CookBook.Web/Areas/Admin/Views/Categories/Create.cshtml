@@ -1,20 +1,19 @@
 ﻿@model CookBook.Web.ViewModels.CategoryViewModel
 
 @{
-    ViewData["Title"] = "Редактиране на категория";
+    ViewData["Title"] = "Добавяне на категория";
 }
 
 <div class="container mt-4">
     <div class="card shadow-sm">
         <div class="card-header">
-            <h2>✏️ Редактиране на категория</h2>
+            <h2>➕ Добавяне на категория</h2>
         </div>
 
         <div class="card-body">
             <form asp-area="Admin"
                   asp-controller="Categories"
-                  asp-action="Edit"
-                  asp-route-id="@ViewBag.CategoryId"
+                  asp-action="Create"
                   method="post">
 
                 <div asp-validation-summary="ModelOnly"
@@ -46,7 +45,7 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary">
-                    Запази промените
+                    Добави категория
                 </button>
 
                 <a asp-area="Admin"
