@@ -249,11 +249,18 @@ Tests are organized into separate files according to the service being tested:
 - FavoriteServiceTests
 - RatingServiceTests
 
-Latest verified test result:
+### Latest Verified Test Results:
 
 - Total tests: 49
 - Passed: 49
 - Failed: 0
+- Skipped: 0
+
+### Latest Verified Code Coverage
+
+- Line coverage: 90.23%
+- Branch coverage: 83.92%
+
 
 To run the tests:
 
