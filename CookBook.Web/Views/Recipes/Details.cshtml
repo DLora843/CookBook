@@ -1,27 +1,9 @@
 ﻿
-@model CookBook.Data.Models.Recipe
+@model CookBook.Web.ViewModels.RecipeDetailsViewModel
 
 @{
     ViewData["Title"] = Model.Title;
-
-    var comments = ViewBag.Comments as IEnumerable<CookBook.Web.ViewModels.CommentViewModel>;
-    var ratings = ViewBag.Ratings as IEnumerable<CookBook.Data.Models.Rating>;
-
-    double averageRating = ViewBag.AverageRating != null
-        ? (double)ViewBag.AverageRating
-        : 0;
-
-    int ratingCount = ViewBag.RatingCount != null
-        ? (int)ViewBag.RatingCount
-        : 0;
-
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
-    var isAdministrator = User.IsInRole("Administrator");
-    var canManageRecipe = (bool?)ViewBag.CanManageRecipe ?? false;
-
-    var ingredients = Model.RecipeIngredients?
-        .Where(ri => ri.Ingredient != null && !ri.Ingredient.IsDeleted)
-        .ToList();
 }
 
 <div class="container mt-4">
@@ -45,7 +27,7 @@
 
                     <h4>Необходими продукти</h4>
 
-                    @if (ingredients != null && ingredients.Any())
+                    @if (Model.Ingredients.Any())
                     {
                         <div class="table-responsive">
                             <table class="table table-striped table-hover">
@@ -57,11 +39,11 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var item in ingredients)
+                                    @foreach (var item in Model.Ingredients)
                                     {
                                         <tr>
-                                            <td>@item.Ingredient.Name</td>
-                                            <td>@item.Quantity</td>
+                                            <td>@item.IngredientName</td>
+                                            <td>@item.Quantity.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("bg-BG"))</td>
                                             <td>@item.Unit</td>
                                         </tr>
                                     }
@@ -95,10 +77,10 @@
 
                     <p>
                         <strong>Категория:</strong>
-                        @(Model.Category?.Name ?? "Няма категория")
+                        @Model.CategoryName
                     </p>
 
-                    @if (canManageRecipe)
+                    @if (Model.CanManageRecipe)
                     {
                         <div class="d-flex flex-wrap gap-2 mt-3">
                             <a asp-controller="Recipes"
@@ -172,13 +154,13 @@
                 </a>
             }
 
-            @if (comments == null || !comments.Any())
+            @if (!Model.Comments.Any())
             {
                 <p class="text-muted">Все още няма коментари.</p>
             }
             else
             {
-                @foreach (var comment in comments)
+                @foreach (var comment in Model.Comments)
                 {
                     <div class="card mb-2">
                         <div class="card-body">
@@ -221,16 +203,16 @@
 
             <h3>Оценки</h3>
 
-            @if (ratingCount > 0)
+            @if (Model.RatingCount > 0)
             {
                 <div class="card mb-3">
                     <div class="card-body">
                         <h4 class="text-warning mb-2">
-                            ⭐ @averageRating.ToString("0.0") / 5
+                            ⭐ @Model.AverageRating.ToString("0.0") / 5
                         </h4>
 
                         <p class="text-muted mb-0">
-                            На база @ratingCount оценки
+                            На база @Model.RatingCount оценки
                         </p>
                     </div>
                 </div>
@@ -250,9 +232,9 @@
                 </a>
             }
 
-            @if (ratings != null && ratings.Any())
-            {
-                @foreach (var rating in ratings)
+            @if (Model.Ratings.Any())            {
+
+                @foreach (var rating in Model.Ratings)
                 {
                     <div class="mb-2">
                         <span class="text-warning">

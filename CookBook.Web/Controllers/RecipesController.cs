@@ -95,26 +95,58 @@ namespace CookBook.Web.Controllers
 
             var isAdministrator = User.IsInRole("Administrator");
 
-            ViewBag.CanManageRecipe =
-                isAdministrator ||
-                (!string.IsNullOrWhiteSpace(currentUserId) &&
-                 recipe.UserId == currentUserId);
-
-            ViewBag.Comments = comments.Select(c => new CommentViewModel
+            var viewModel = new RecipeDetailsViewModel
             {
-                Id = c.Id,
-                Content = c.Content,
-                RecipeId = c.RecipeId,
-                UserName = users.GetValueOrDefault(c.UserId) ?? "Потребител",
-                CreatedOn = c.CreatedOn,
-                CanDelete = isAdministrator || c.UserId == currentUserId
-            }).ToList();
+                Id = recipe.Id,
+                Title = recipe.Title,
+                Description = recipe.Description,
+                Instructions = recipe.Instructions,
+                PreparationTimeMinutes = recipe.PreparationTimeMinutes,
+                Servings = recipe.Servings,
+                ImageUrl = recipe.ImageUrl,
+                CategoryName = recipe.Category?.Name ?? "Няма категория",
 
-            ViewBag.Ratings = await _ratingService.GetAllAsync(id);
-            ViewBag.AverageRating = await _ratingService.GetAverageAsync(id);
-            ViewBag.RatingCount = await _ratingService.GetCountAsync(id);
+                CanManageRecipe =
+                    isAdministrator ||
+                    (!string.IsNullOrWhiteSpace(currentUserId) &&
+                     recipe.UserId == currentUserId),
 
-            return View(recipe);
+                Ingredients = recipe.RecipeIngredients?
+                    .Where(ri => ri.Ingredient != null &&
+                                 !ri.Ingredient.IsDeleted)
+                    .Select(ri => new RecipeIngredientViewModel
+                    {
+                        IngredientName = ri.Ingredient.Name,
+                        Quantity = ri.Quantity,
+                        Unit = ri.Unit
+                    })
+                    .ToList() ?? new List<RecipeIngredientViewModel>(),
+
+                Comments = comments.Select(c => new CommentViewModel
+                {
+                    Id = c.Id,
+                    Content = c.Content,
+                    RecipeId = c.RecipeId,
+                    UserName = users.GetValueOrDefault(c.UserId) ?? "Потребител",
+                    CreatedOn = c.CreatedOn,
+                    CanDelete = isAdministrator || c.UserId == currentUserId
+                }).ToList(),
+
+                Ratings = (await _ratingService.GetAllAsync(id))
+                    .Select(r => new RatingViewModel
+                    {
+                        Id = r.Id,
+                        Value = r.Value,
+                        RecipeId = r.RecipeId,
+                        CreatedOn = r.CreatedOn
+                    })
+                    .ToList(),
+
+                AverageRating = await _ratingService.GetAverageAsync(id),
+                RatingCount = await _ratingService.GetCountAsync(id)
+            };
+
+            return View(viewModel);
         }
 
         private async Task LoadCategoriesAsync()
