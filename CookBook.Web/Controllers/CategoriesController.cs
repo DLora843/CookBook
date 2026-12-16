@@ -1,5 +1,6 @@
 ﻿
 using CookBook.Services.Interfaces;
+using CookBook.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CookBook.Web.Controllers
@@ -17,7 +18,14 @@ namespace CookBook.Web.Controllers
         {
             var categories = await _categoryService.GetAllAsync();
 
-            return View(categories);
+            var model = categories.Select(category => new CategoryListViewModel
+            {
+                Id = category.Id,
+                Name = category.Name,
+                Description = category.Description
+            }).ToList();
+
+            return View(model);
         }
 
         public async Task<IActionResult> Details(int id)
@@ -29,7 +37,23 @@ namespace CookBook.Web.Controllers
                 return NotFound();
             }
 
-            return View(category);
+            var model = new CategoryDetailsViewModel
+            {
+                Name = category.Name,
+                Description = category.Description,
+                Recipes = category.Recipes?
+                    .Where(recipe => !recipe.IsDeleted)
+                    .Select(recipe => new CategoryRecipeViewModel
+                    {
+                        Id = recipe.Id,
+                        Title = recipe.Title,
+                        Description = recipe.Description,
+                        ImageUrl = recipe.ImageUrl
+                    })
+                    .ToList() ?? new List<CategoryRecipeViewModel>()
+            };
+
+            return View(model);
         }
     }
 }

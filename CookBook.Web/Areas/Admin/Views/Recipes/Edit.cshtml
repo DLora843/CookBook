@@ -10,10 +10,8 @@
     <form asp-area="Admin"
           asp-controller="Recipes"
           asp-action="Edit"
-          asp-route-id="@ViewBag.RecipeId"
+          asp-route-id="@ViewContext.RouteData.Values["id"]"
           method="post">
-
-
 
         <div asp-validation-summary="ModelOnly"
              class="text-danger mb-3">
@@ -87,8 +85,8 @@
             </label>
 
             <select asp-for="CategoryId"
-                    class="form-select"
-                    asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(ViewBag.Categories, "Id", "Name"))">
+                    asp-items="Model.Categories"
+                    class="form-select">
                 <option value="">-- Избери категория --</option>
             </select>
 

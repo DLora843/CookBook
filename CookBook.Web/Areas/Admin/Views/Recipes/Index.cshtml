@@ -1,4 +1,4 @@
-﻿@model IEnumerable<CookBook.Data.Models.Recipe>
+﻿@model IEnumerable<CookBook.Web.ViewModels.AdminRecipeListViewModel>
 
 @{
     ViewData["Title"] = "Управление на рецепти";
@@ -51,7 +51,7 @@
                         <tr>
                             <td>@recipe.Title</td>
                             <td>@recipe.Description</td>
-                            <td>@recipe.Category?.Name</td>
+                            <td>@recipe.CategoryName</td>
                             <td>@recipe.PreparationTimeMinutes мин.</td>
                             <td>
                                 <div class="d-flex gap-2">

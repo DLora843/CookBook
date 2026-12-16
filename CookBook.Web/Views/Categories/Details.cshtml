@@ -1,4 +1,4 @@
-﻿@model CookBook.Data.Models.Category
+﻿@model CookBook.Web.ViewModels.CategoryDetailsViewModel
 
 @{
     ViewData["Title"] = Model.Name;
@@ -18,7 +18,7 @@
 
             <h3 class="mb-4">Рецепти в категорията</h3>
 
-            @if (Model.Recipes == null || !Model.Recipes.Any(r => !r.IsDeleted))
+            @if (!Model.Recipes.Any())
             {
                 <div class="alert alert-info">
                     Все още няма рецепти в тази категория.
@@ -27,7 +27,7 @@
             else
             {
                 <div class="row">
-                    @foreach (var recipe in Model.Recipes.Where(r => !r.IsDeleted))
+                    @foreach (var recipe in Model.Recipes)
                     {
                         <div class="col-md-4 mb-4">
                             <div class="card h-100">
@@ -65,4 +65,3 @@
         </div>
     </div>
 </div>
-

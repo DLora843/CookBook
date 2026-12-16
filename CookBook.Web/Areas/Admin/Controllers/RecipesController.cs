@@ -4,6 +4,7 @@ using CookBook.Services.Interfaces;
 using CookBook.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Security.Claims;
 
 namespace CookBook.Web.Areas.Admin.Controllers
@@ -23,40 +24,57 @@ namespace CookBook.Web.Areas.Admin.Controllers
             _categoryService = categoryService;
         }
 
-        // Списък с всички рецепти
         public async Task<IActionResult> Index()
         {
             var recipes = await _recipeService.GetAllAsync();
-            return View(recipes);
+
+            var model = recipes.Select(recipe => new AdminRecipeListViewModel
+            {
+                Id = recipe.Id,
+                Title = recipe.Title,
+                Description = recipe.Description,
+                CategoryName = recipe.Category?.Name,
+                PreparationTimeMinutes = recipe.PreparationTimeMinutes
+            }).ToList();
+
+            return View(model);
         }
 
-        // Зареждане на категориите
-        private async Task LoadCategoriesAsync()
+        private async Task LoadCategoriesAsync(RecipeViewModel model)
         {
-            ViewBag.Categories = await _categoryService.GetAllAsync();
+            var categories = await _categoryService.GetAllAsync();
+
+            model.Categories = categories.Select(category =>
+                new SelectListItem
+                {
+                    Value = category.Id.ToString(),
+                    Text = category.Name,
+                    Selected = category.Id == model.CategoryId
+                }).ToList();
         }
 
-        // Форма за добавяне
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            await LoadCategoriesAsync();
+            var model = new RecipeViewModel();
 
-            return View(new RecipeViewModel());
+            await LoadCategoriesAsync(model);
+
+            return View(model);
         }
 
-        // Добавяне на рецепта
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(RecipeViewModel model)
         {
             if (!ModelState.IsValid)
             {
-                await LoadCategoriesAsync();
+                await LoadCategoriesAsync(model);
                 return View(model);
             }
 
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
 
             if (string.IsNullOrWhiteSpace(userId))
             {
@@ -83,18 +101,18 @@ namespace CookBook.Web.Areas.Admin.Controllers
             {
                 ModelState.AddModelError(
                     string.Empty,
-                    "Рецептата не беше записана.");
+                    "Рецептата не беше добавена.");
 
-                await LoadCategoriesAsync();
+                await LoadCategoriesAsync(model);
                 return View(model);
             }
 
-            TempData["SuccessMessage"] = "Рецептата е добавена успешно!";
+            TempData["SuccessMessage"] =
+                "Рецептата е добавена успешно!";
 
             return RedirectToAction(nameof(Index));
         }
 
-        // Форма за редактиране
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -116,13 +134,11 @@ namespace CookBook.Web.Areas.Admin.Controllers
                 CategoryId = recipe.CategoryId
             };
 
-            ViewBag.RecipeId = id;
-            await LoadCategoriesAsync();
+            await LoadCategoriesAsync(model);
 
             return View(model);
         }
 
-        // Запазване на редактираната рецепта
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
@@ -131,8 +147,7 @@ namespace CookBook.Web.Areas.Admin.Controllers
         {
             if (!ModelState.IsValid)
             {
-                ViewBag.RecipeId = id;
-                await LoadCategoriesAsync();
+                await LoadCategoriesAsync(model);
                 return View(model);
             }
 
@@ -160,17 +175,16 @@ namespace CookBook.Web.Areas.Admin.Controllers
                     string.Empty,
                     "Промените не бяха запазени.");
 
-                ViewBag.RecipeId = id;
-                await LoadCategoriesAsync();
+                await LoadCategoriesAsync(model);
                 return View(model);
             }
 
-            TempData["SuccessMessage"] = "Рецептата е редактирана успешно!";
+            TempData["SuccessMessage"] =
+                "Рецептата е редактирана успешно!";
 
             return RedirectToAction(nameof(Index));
         }
 
-        // Изтриване на рецепта
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)

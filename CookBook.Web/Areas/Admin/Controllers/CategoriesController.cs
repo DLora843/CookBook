@@ -22,7 +22,15 @@ namespace CookBook.Web.Areas.Admin.Controllers
         public async Task<IActionResult> Index()
         {
             var categories = await _categoryService.GetAllAsync();
-            return View(categories);
+
+            var model = categories.Select(category => new CategoryAdminViewModel
+            {
+                Id = category.Id,
+                Name = category.Name,
+                Description = category.Description
+            }).ToList();
+
+            return View(model);
         }
 
         // Форма за добавяне

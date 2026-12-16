@@ -5,6 +5,7 @@ using CookBook.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
@@ -149,9 +150,17 @@ namespace CookBook.Web.Controllers
             return View(viewModel);
         }
 
-        private async Task LoadCategoriesAsync()
+        private async Task LoadCategoriesAsync(RecipeViewModel model)
         {
-            ViewBag.Categories = await _categoryService.GetAllAsync();
+            var categories = await _categoryService.GetAllAsync();
+
+            model.Categories = categories.Select(category =>
+                new SelectListItem
+                {
+                    Value = category.Id.ToString(),
+                    Text = category.Name,
+                    Selected = category.Id == model.CategoryId
+                }).ToList();
         }
 
         private bool CanManageRecipe(Recipe recipe)
@@ -172,9 +181,11 @@ namespace CookBook.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            await LoadCategoriesAsync();
+            var model = new RecipeViewModel();
 
-            return View(new RecipeViewModel());
+            await LoadCategoriesAsync(model);
+
+            return View(model);
         }
 
         [Authorize]
@@ -184,7 +195,7 @@ namespace CookBook.Web.Controllers
         {
             if (!ModelState.IsValid)
             {
-                await LoadCategoriesAsync();
+                await LoadCategoriesAsync(model);
                 return View(model);
             }
 
@@ -218,7 +229,7 @@ namespace CookBook.Web.Controllers
                     string.Empty,
                     "Рецептата не беше записана. Опитай отново.");
 
-                await LoadCategoriesAsync();
+                await LoadCategoriesAsync(model);
                 return View(model);
             }
 
@@ -252,7 +263,7 @@ namespace CookBook.Web.Controllers
                 CategoryId = recipe.CategoryId
             };
 
-            await LoadCategoriesAsync();
+            await LoadCategoriesAsync(model);
 
             return View(model);
         }
@@ -278,7 +289,7 @@ namespace CookBook.Web.Controllers
 
             if (!ModelState.IsValid)
             {
-                await LoadCategoriesAsync();
+                await LoadCategoriesAsync(model);
                 return View(model);
             }
 
@@ -299,7 +310,7 @@ namespace CookBook.Web.Controllers
                     string.Empty,
                     "Промените не бяха записани. Опитай отново.");
 
-                await LoadCategoriesAsync();
+                await LoadCategoriesAsync(model);
                 return View(model);
             }
 

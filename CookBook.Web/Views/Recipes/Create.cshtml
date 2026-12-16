@@ -1,8 +1,7 @@
-﻿@model CookBook.Web.ViewModels.RecipeViewModel;
+﻿@model CookBook.Web.ViewModels.RecipeViewModel
 
 @{
     ViewData["Title"] = "Добавяне на рецепта";
-    var categories = ViewBag.Categories as IEnumerable<CookBook.Data.Models.Category>;
 }
 
 <div class="container mt-4">
@@ -54,18 +53,10 @@
                 <div class="mb-3">
                     <label asp-for="CategoryId" class="form-label">Категория</label>
 
-                    <select asp-for="CategoryId" class="form-select">
+                    <select asp-for="CategoryId"
+                            asp-items="Model.Categories"
+                            class="form-select">
                         <option value="">-- Избери категория --</option>
-
-                        @if (categories != null)
-                        {
-                            foreach (var category in categories)
-                            {
-                                <option value="@category.Id">
-                                    @category.Name
-                                </option>
-                            }
-                        }
                     </select>
 
                     <span asp-validation-for="CategoryId" class="text-danger"></span>

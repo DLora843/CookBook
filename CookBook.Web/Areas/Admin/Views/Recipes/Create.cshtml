@@ -84,8 +84,8 @@
             </label>
 
             <select asp-for="CategoryId"
-                    class="form-select"
-                    asp-items="@(new Microsoft.AspNetCore.Mvc.Rendering.SelectList(ViewBag.Categories, "Id", "Name"))">
+                    asp-items="Model.Categories"
+                    class="form-select">
                 <option value="">-- Избери категория --</option>
             </select>
 
