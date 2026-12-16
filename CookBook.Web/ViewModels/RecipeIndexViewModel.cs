@@ -1,15 +1,13 @@
 
-using CookBook.Data.Models;
-
 namespace CookBook.Web.ViewModels
 {
     public class RecipeIndexViewModel
     {
-        public IEnumerable<Recipe> Recipes { get; set; }
-            = new List<Recipe>();
+        public IEnumerable<RecipeCardViewModel> Recipes { get; set; }
+            = new List<RecipeCardViewModel>();
 
-        public IEnumerable<Category> Categories { get; set; }
-            = new List<Category>();
+        public IEnumerable<CategoryListViewModel> Categories { get; set; }
+            = new List<CategoryListViewModel>();
 
         public string? SearchTerm { get; set; }
 

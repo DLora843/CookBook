@@ -56,10 +56,26 @@ namespace CookBook.Web.Controllers
                 page,
                 pageSize);
 
+            var categories = await _categoryService.GetAllAsync();
+
             var viewModel = new RecipeIndexViewModel
             {
-                Recipes = recipes,
-                Categories = await _categoryService.GetAllAsync(),
+                Recipes = recipes.Select(recipe => new RecipeCardViewModel
+                {
+                    Id = recipe.Id,
+                    Title = recipe.Title,
+                    Description = recipe.Description,
+                    ImageUrl = recipe.ImageUrl
+                }).ToList(),
+
+                Categories = categories.Select(category =>
+                    new CategoryListViewModel
+                    {
+                        Id = category.Id,
+                        Name = category.Name,
+                        Description = category.Description
+                    }).ToList(),
+
                 SearchTerm = searchTerm,
                 CategoryId = categoryId,
                 CurrentPage = page,
