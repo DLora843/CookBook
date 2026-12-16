@@ -251,8 +251,8 @@ Tests are organized into separate files according to the service being tested:
 
 Latest verified test result:
 
-- Total tests: 45
-- Passed: 45
+- Total tests: 49
+- Passed: 49
 - Failed: 0
 
 To run the tests:
