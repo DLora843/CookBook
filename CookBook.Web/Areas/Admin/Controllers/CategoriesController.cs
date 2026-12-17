@@ -148,9 +148,14 @@ namespace CookBook.Web.Areas.Admin.Controllers
 
             var result = await _categoryService.DeleteAsync(id);
 
-            TempData["SuccessMessage"] = result
-                ? "Категорията е изтрита успешно!"
-                : "Категорията не беше изтрита.";
+            if (result)
+            {
+                TempData["SuccessMessage"] = "Категорията е изтрита успешно!";
+            }
+            else
+            {
+                TempData["ErrorMessage"] = "Категорията не беше изтрита.";
+            }
 
             return RedirectToAction(nameof(Index));
         }
