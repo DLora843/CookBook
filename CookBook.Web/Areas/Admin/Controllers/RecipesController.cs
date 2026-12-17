@@ -198,9 +198,16 @@ namespace CookBook.Web.Areas.Admin.Controllers
 
             var result = await _recipeService.DeleteAsync(id);
 
-            TempData["SuccessMessage"] = result
-                ? "Рецептата е изтрита успешно!"
-                : "Рецептата не беше изтрита.";
+            if (result)
+            {
+                TempData["SuccessMessage"] =
+                    "Рецептата е изтрита успешно!";
+            }
+            else
+            {
+                TempData["ErrorMessage"] =
+                    "Рецептата не беше изтрита.";
+            }
 
             return RedirectToAction(nameof(Index));
         }
