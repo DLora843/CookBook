@@ -164,7 +164,12 @@ namespace CookBook.Services.Implementations
                 return false;
             }
 
-            _context.Recipes.Update(recipe);
+            var entry = _context.Entry(recipe);
+
+            if (entry.State == EntityState.Detached)
+            {
+                _context.Recipes.Update(recipe);
+            }
 
             return await _context.SaveChangesAsync() > 0;
         }

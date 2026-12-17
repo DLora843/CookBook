@@ -1,5 +1,4 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace CookBook.Web.ViewModels
@@ -30,6 +29,12 @@ namespace CookBook.Web.ViewModels
         public string? ImageUrl { get; set; }
 
         public IEnumerable<SelectListItem> Categories { get; set; }
+            = new List<SelectListItem>();
+
+        public List<RecipeIngredientInputViewModel> Ingredients { get; set; }
+            = new List<RecipeIngredientInputViewModel>();
+
+        public IEnumerable<SelectListItem> AvailableIngredients { get; set; }
             = new List<SelectListItem>();
     }
 }

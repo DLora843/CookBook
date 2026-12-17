@@ -62,6 +62,97 @@
                     <span asp-validation-for="CategoryId" class="text-danger"></span>
                 </div>
 
+                <hr />
+
+                <h3 class="mb-3">Необходими продукти</h3>
+
+                <div id="ingredients-container">
+                    @for (int i = 0; i < Model.Ingredients.Count; i++)
+                    {
+                        <div class="ingredient-row row mb-3 align-items-end">
+                            <div class="col-md-6">
+                                <label class="form-label">Продукт</label>
+
+                                <select name="Ingredients[@i].IngredientId"
+                                        class="form-select">
+                                    <option value="0">-- Избери продукт --</option>
+
+                                    @foreach (var ingredient in Model.AvailableIngredients)
+                                    {
+                                        <option value="@ingredient.Value"
+                                                selected="@(ingredient.Value == Model.Ingredients[i].IngredientId.ToString())">
+                                            @ingredient.Text
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Количество</label>
+
+                                <input name="Ingredients[@i].Quantity"
+                                       type="number"
+                                       class="form-control"
+                                       min="0.01"
+                                       max="100000"
+                                       step="0.01"
+                                       value="@(Model.Ingredients[i].Quantity > 0 ? Model.Ingredients[i].Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")"
+                                       placeholder="Количество" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <button type="button"
+                                        class="btn btn-outline-danger remove-ingredient w-100">
+                                    Премахни
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <button type="button"
+                        id="add-ingredient"
+                        class="btn btn-outline-success mb-4">
+                    + Добави продукт
+                </button>
+
+                <template id="ingredient-template">
+                    <div class="ingredient-row row mb-3 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label">Продукт</label>
+
+                            <select name="Ingredients[__index__].IngredientId"
+                                    class="form-select">
+                                <option value="0">-- Избери продукт --</option>
+
+                                @foreach (var ingredient in Model.AvailableIngredients)
+                                {
+                                    <option value="@ingredient.Value">@ingredient.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">Количество</label>
+
+                            <input name="Ingredients[__index__].Quantity"
+                                   type="number"
+                                   class="form-control"
+                                   min="0.01"
+                                   max="100000"
+                                   step="0.01"
+                                   placeholder="Количество" />
+                        </div>
+
+                        <div class="col-md-3">
+                            <button type="button"
+                                    class="btn btn-outline-danger remove-ingredient w-100">
+                                Премахни
+                            </button>
+                        </div>
+                    </div>
+                </template>
+
                 <button type="submit" class="btn btn-primary">
                     Запази рецептата
                 </button>
@@ -79,4 +170,39 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const container = document.getElementById("ingredients-container");
+            const template = document.getElementById("ingredient-template");
+            const addButton = document.getElementById("add-ingredient");
+
+            function updateIndexes() {
+                const rows = container.querySelectorAll(".ingredient-row");
+
+                rows.forEach((row, index) => {
+                    row.querySelector("select").name =
+                        `Ingredients[${index}].IngredientId`;
+
+                    row.querySelector("input").name =
+                        `Ingredients[${index}].Quantity`;
+                });
+            }
+
+            addButton.addEventListener("click", function () {
+                const index = container.querySelectorAll(".ingredient-row").length;
+
+                const html = template.innerHTML.replaceAll("__index__", index);
+
+                container.insertAdjacentHTML("beforeend", html);
+            });
+
+            container.addEventListener("click", function (event) {
+                if (event.target.classList.contains("remove-ingredient")) {
+                    event.target.closest(".ingredient-row").remove();
+                    updateIndexes();
+                }
+            });
+        });
+    </script>
 }
