@@ -14,10 +14,10 @@
             <form asp-area="Admin"
                   asp-controller="Categories"
                   asp-action="Edit"
-                  asp-route-id="@ViewBag.CategoryId"
+                  asp-route-id="@Model.Id"
                   method="post">
 
-
+                <input type="hidden" asp-for="Id" />
 
                 <div asp-validation-summary="ModelOnly"
                      class="text-danger mb-3">
@@ -65,3 +65,4 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
+

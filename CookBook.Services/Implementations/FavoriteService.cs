@@ -1,4 +1,5 @@
-﻿using CookBook.Data;
+﻿
+using CookBook.Data;
 using CookBook.Data.Models;
 using CookBook.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +18,7 @@ namespace CookBook.Services.Implementations
         public async Task<IEnumerable<Favorite>> GetAllAsync(string userId)
         {
             return await _context.Favorites
-                .Where(f => f.UserId == userId)
+                .Where(f => f.UserId == userId && !f.Recipe.IsDeleted)
                 .Include(f => f.Recipe)
                 .ThenInclude(r => r.Category)
                 .OrderByDescending(f => f.AddedOn)
@@ -56,7 +57,10 @@ namespace CookBook.Services.Implementations
         public async Task<bool> RemoveAsync(string userId, int recipeId)
         {
             var favorite = await _context.Favorites
-                .FirstOrDefaultAsync(f => f.UserId == userId && f.RecipeId == recipeId);
+                .FirstOrDefaultAsync(f =>
+                    f.UserId == userId &&
+                    f.RecipeId == recipeId);
+
             if (favorite == null)
             {
                 return false;

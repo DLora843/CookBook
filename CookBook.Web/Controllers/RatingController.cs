@@ -1,19 +1,24 @@
-﻿
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using CookBook.Services.Interfaces;
 using CookBook.Web.ViewModels;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace CookBook.Web.Controllers
 {
     public class RatingController : Controller
     {
         private readonly IRatingService _ratingService;
+        private readonly UserManager<IdentityUser> _userManager;
 
-        public RatingController(IRatingService ratingService)
+        public RatingController(
+            IRatingService ratingService,
+            UserManager<IdentityUser> userManager)
         {
             _ratingService = ratingService;
+            _userManager = userManager;
         }
 
         [HttpGet]
@@ -21,12 +26,21 @@ namespace CookBook.Web.Controllers
         {
             var ratings = await _ratingService.GetAllAsync(recipeId);
 
+            var userIds = ratings
+                .Select(r => r.UserId)
+                .Distinct()
+                .ToList();
+
+            var users = await _userManager.Users
+                .Where(u => userIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.UserName);
+
             var model = ratings.Select(r => new RatingViewModel
             {
                 Id = r.Id,
                 Value = r.Value,
                 RecipeId = recipeId,
-                UserName = r.UserId,
+                UserName = users.GetValueOrDefault(r.UserId) ?? "Потребител",
                 CreatedOn = r.CreatedOn
             });
 
@@ -76,7 +90,9 @@ namespace CookBook.Web.Controllers
                     "Оценката не беше записана. Провери дали рецептата съществува и дали стойността е между 1 и 5.";
             }
 
-            return RedirectToAction("Details", "Recipes",
+            return RedirectToAction(
+                "Details", 
+                "Recipes",
                 new { id = model.RecipeId });
         }
 
@@ -92,7 +108,9 @@ namespace CookBook.Web.Controllers
                 return Challenge();
             }
 
-            var result = await _ratingService.DeleteAsync(recipeId, userId);
+            var result = await _ratingService.DeleteAsync(
+                recipeId, 
+                userId);
 
             if (result)
             {
@@ -105,7 +123,9 @@ namespace CookBook.Web.Controllers
                     "Не беше намерена твоя оценка за тази рецепта.";
             }
 
-            return RedirectToAction("Details", "Recipes",
+            return RedirectToAction(
+                "Details", 
+                "Recipes",
                 new { id = recipeId });
         }
     }

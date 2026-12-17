@@ -1,5 +1,4 @@
-﻿
-using CookBook.Data;
+﻿using CookBook.Data;
 using CookBook.Data.Models;
 using CookBook.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -18,22 +17,33 @@ namespace CookBook.Services.Implementations
         public async Task<IEnumerable<Rating>> GetAllAsync(int recipeId)
         {
             return await _context.Ratings
-                .Where(r => r.RecipeId == recipeId)
+                .Where(r => 
+                r.RecipeId == recipeId &&
+                !r.Recipe.IsDeleted)
                 .OrderByDescending(r => r.CreatedOn)
                 .ToListAsync();
         }
 
         public async Task<Rating?> GetUserAsync(int recipeId, string userId)
         {
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return null;
+            }
+
             return await _context.Ratings
                 .FirstOrDefaultAsync(r =>
-                    r.RecipeId == recipeId && r.UserId == userId);
+                    r.RecipeId == recipeId && 
+                    r.UserId == userId &&
+                    !r.Recipe.IsDeleted);
         }
 
         public async Task<double> GetAverageAsync(int recipeId)
         {
             var average = await _context.Ratings
-                .Where(r => r.RecipeId == recipeId)
+                .Where(r => 
+                      r.RecipeId == recipeId &&
+                     !r.Recipe.IsDeleted)
                 .Select(r => (double?)r.Value)
                 .AverageAsync();
 
@@ -43,7 +53,9 @@ namespace CookBook.Services.Implementations
         public async Task<int> GetCountAsync(int recipeId)
         {
             return await _context.Ratings
-                .CountAsync(r => r.RecipeId == recipeId);
+                .CountAsync(r => 
+                r.RecipeId == recipeId && 
+                !r.Recipe.IsDeleted);
         }
 
         public async Task<bool> AddOrUpdateAsync(
@@ -51,13 +63,20 @@ namespace CookBook.Services.Implementations
             string userId,
             int value)
         {
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return false;
+            }
+
             if (value < 1 || value > 5)
             {
                 return false;
             }
 
             var recipeExists = await _context.Recipes
-                .AnyAsync(r => r.Id == recipeId && !r.IsDeleted);
+                .AnyAsync(r => 
+                   r.Id == recipeId && 
+                  !r.IsDeleted);
 
             if (!recipeExists)
             {
@@ -66,7 +85,8 @@ namespace CookBook.Services.Implementations
 
             var rating = await _context.Ratings
                 .FirstOrDefaultAsync(r =>
-                    r.RecipeId == recipeId && r.UserId == userId);
+                    r.RecipeId == recipeId && 
+                    r.UserId == userId);
 
             if (rating == null)
             {
@@ -90,9 +110,15 @@ namespace CookBook.Services.Implementations
 
         public async Task<bool> DeleteAsync(int recipeId, string userId)
         {
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return false;
+            }
+
             var rating = await _context.Ratings
                 .FirstOrDefaultAsync(r =>
-                    r.RecipeId == recipeId && r.UserId == userId);
+                    r.RecipeId == recipeId && 
+                    r.UserId == userId);
 
             if (rating == null)
             {

@@ -1,5 +1,4 @@
 ﻿
-using CookBook.Data;
 using CookBook.Data.Models;
 using CookBook.Services.Interfaces;
 using CookBook.Web.ViewModels;
@@ -19,22 +18,19 @@ namespace CookBook.Web.Controllers
         private readonly IRatingService _ratingService;
         private readonly ICategoryService _categoryService;
         private readonly UserManager<IdentityUser> _userManager;
-        private readonly ApplicationDbContext _context;
 
         public RecipesController(
             IRecipeService recipeService,
             ICommentService commentService,
             IRatingService ratingService,
             ICategoryService categoryService,
-            UserManager<IdentityUser> userManager,
-            ApplicationDbContext context)
+            UserManager<IdentityUser> userManager)
         {
             _recipeService = recipeService;
             _commentService = commentService;
             _ratingService = ratingService;
             _categoryService = categoryService;
             _userManager = userManager;
-            _context = context;
         }
 
         public async Task<IActionResult> Index(
@@ -182,10 +178,8 @@ namespace CookBook.Web.Controllers
                     Selected = category.Id == model.CategoryId
                 }).ToList();
 
-            var ingredients = await _context.Ingredients
-                .Where(i => !i.IsDeleted)
-                .OrderBy(i => i.Name)
-                .ToListAsync();
+            var ingredients = await _recipeService
+                .GetAvailableIngredientsAsync();
 
             model.AvailableIngredients = ingredients.Select(ingredient =>
                 new SelectListItem
@@ -197,7 +191,7 @@ namespace CookBook.Web.Controllers
                 }).ToList();
         }
 
-        private async Task<List<Ingredient>> ValidateIngredientsAsync(
+        private async Task<List<Ingredient>?> ValidateIngredientsAsync(
             RecipeViewModel model)
         {
             if (model.Ingredients == null ||
@@ -207,7 +201,7 @@ namespace CookBook.Web.Controllers
                     string.Empty,
                     "Добавете поне един продукт към рецептата.");
 
-                return new List<Ingredient>();
+                return null;
             }
 
             var ingredientIds = model.Ingredients
@@ -220,7 +214,7 @@ namespace CookBook.Web.Controllers
                     string.Empty,
                     "Моля, изберете продукт за всеки ред.");
 
-                return new List<Ingredient>();
+                return null;
             }
 
             if (ingredientIds.Distinct().Count() != ingredientIds.Count)
@@ -229,7 +223,7 @@ namespace CookBook.Web.Controllers
                     string.Empty,
                     "Един и същ продукт не може да бъде добавен два пъти.");
 
-                return new List<Ingredient>();
+                return null;
             }
 
             if (model.Ingredients.Any(i => i.Quantity <= 0))
@@ -238,21 +232,19 @@ namespace CookBook.Web.Controllers
                     string.Empty,
                     "Количеството на всеки продукт трябва да е по-голямо от нула.");
 
-                return new List<Ingredient>();
+                return null;
             }
 
-            var ingredients = await _context.Ingredients
-                .Where(i => !i.IsDeleted &&
-                            ingredientIds.Contains(i.Id))
-                .ToListAsync();
+            var ingredients = await _recipeService
+                .GetValidIngredientsAsync(ingredientIds);
 
-            if (ingredients.Count != ingredientIds.Count)
+            if (ingredients == null)
             {
                 ModelState.AddModelError(
                     string.Empty,
                     "Избран е невалиден или неактивен продукт.");
 
-                return new List<Ingredient>();
+                return null;
             }
 
             return ingredients;
@@ -296,7 +288,7 @@ namespace CookBook.Web.Controllers
         {
             var ingredients = await ValidateIngredientsAsync(model);
 
-            if (!ModelState.IsValid)
+            if (!ModelState.IsValid || ingredients == null)
             {
                 await LoadFormDataAsync(model);
                 return View(model);
@@ -423,7 +415,7 @@ namespace CookBook.Web.Controllers
 
             var ingredients = await ValidateIngredientsAsync(model);
 
-            if (!ModelState.IsValid)
+            if (!ModelState.IsValid || ingredients == null)
             {
                 await LoadFormDataAsync(model);
                 return View(model);
@@ -437,11 +429,6 @@ namespace CookBook.Web.Controllers
             existingRecipe.Servings = model.Servings;
             existingRecipe.ImageUrl = model.ImageUrl;
             existingRecipe.CategoryId = model.CategoryId;
-
-            _context.RecipeIngredients.RemoveRange(
-                existingRecipe.RecipeIngredients);
-
-            existingRecipe.RecipeIngredients.Clear();
 
             var newRecipeIngredients = model.Ingredients.Select(input =>
             {
@@ -459,9 +446,9 @@ namespace CookBook.Web.Controllers
                 };
             }).ToList();
 
-            _context.RecipeIngredients.AddRange(newRecipeIngredients);
-
-            var result = await _recipeService.UpdateAsync(existingRecipe);
+            var result = await _recipeService.UpdateRecipeIngredientsAsync(
+                existingRecipe,
+                newRecipeIngredients);
 
             if (!result)
             {
@@ -510,4 +497,3 @@ namespace CookBook.Web.Controllers
         }
     }
 }
-

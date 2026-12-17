@@ -54,13 +54,11 @@
 
                 <div class="mb-3">
                     <label asp-for="CategoryId" class="form-label">Категория</label>
-
                     <select asp-for="CategoryId"
                             asp-items="Model.Categories"
                             class="form-select">
                         <option value="">-- Избери категория --</option>
                     </select>
-
                     <span asp-validation-for="CategoryId" class="text-danger"></span>
                 </div>
 
@@ -75,30 +73,22 @@
                             <div class="col-md-6">
                                 <label class="form-label">Продукт</label>
 
-                                <select name="Ingredients[@i].IngredientId"
+                                <select asp-for="Ingredients[i].IngredientId"
+                                        asp-items="Model.AvailableIngredients"
                                         class="form-select">
                                     <option value="0">-- Избери продукт --</option>
-
-                                    @foreach (var ingredient in Model.AvailableIngredients)
-                                    {
-                                        <option value="@ingredient.Value"
-                                                selected="@(ingredient.Value == Model.Ingredients[i].IngredientId.ToString())">
-                                            @ingredient.Text
-                                        </option>
-                                    }
                                 </select>
                             </div>
 
                             <div class="col-md-3">
                                 <label class="form-label">Количество</label>
 
-                                <input name="Ingredients[@i].Quantity"
+                                <input asp-for="Ingredients[i].Quantity"
                                        type="number"
                                        class="form-control"
                                        min="0.01"
                                        max="100000"
                                        step="0.01"
-                                       value="@(Model.Ingredients[i].Quantity > 0 ? Model.Ingredients[i].Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")"
                                        placeholder="Количество" />
                             </div>
 
@@ -164,7 +154,6 @@
                    class="btn btn-secondary">
                     Отказ
                 </a>
-
             </form>
         </div>
     </div>
@@ -188,15 +177,21 @@
 
                     row.querySelector("input").name =
                         `Ingredients[${index}].Quantity`;
+
+                    row.querySelector("select").id =
+                        `Ingredients_${index}__IngredientId`;
+
+                    row.querySelector("input").id =
+                        `Ingredients_${index}__Quantity`;
                 });
             }
 
             addButton.addEventListener("click", function () {
                 const index = container.querySelectorAll(".ingredient-row").length;
-
                 const html = template.innerHTML.replaceAll("__index__", index);
 
                 container.insertAdjacentHTML("beforeend", html);
+                updateIndexes();
             });
 
             container.addEventListener("click", function (event) {
@@ -208,4 +203,3 @@
         });
     </script>
 }
-

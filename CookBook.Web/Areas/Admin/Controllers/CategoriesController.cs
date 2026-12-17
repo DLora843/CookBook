@@ -86,11 +86,10 @@ namespace CookBook.Web.Areas.Admin.Controllers
 
             var model = new CategoryViewModel
             {
+                Id = category.Id,
                 Name = category.Name,
                 Description = category.Description
             };
-
-            ViewBag.CategoryId = id;
 
             return View(model);
         }
@@ -102,9 +101,10 @@ namespace CookBook.Web.Areas.Admin.Controllers
             int id,
             CategoryViewModel model)
         {
+            model.Id = id;
+
             if (!ModelState.IsValid)
             {
-                ViewBag.CategoryId = id;
                 return View(model);
             }
 
@@ -126,7 +126,6 @@ namespace CookBook.Web.Areas.Admin.Controllers
                     string.Empty,
                     "Промените не бяха запазени.");
 
-                ViewBag.CategoryId = id;
                 return View(model);
             }
 

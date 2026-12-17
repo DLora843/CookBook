@@ -71,6 +71,15 @@ namespace CookBook.Services.Implementations
                 return false;
             }
 
+            var existingCategory = await _context.Categories
+                .FirstOrDefaultAsync(c =>
+                    c.Id == category.Id && !c.IsDeleted);
+
+            if (existingCategory == null)
+            {
+                return false;
+            }
+
             var normalizedName = category.Name.Trim().ToLower();
 
             var exists = await _context.Categories
@@ -84,9 +93,8 @@ namespace CookBook.Services.Implementations
                 return false;
             }
 
-            category.Name = category.Name.Trim();
-
-            _context.Categories.Update(category);
+            existingCategory.Name = category.Name.Trim();
+            existingCategory.Description = category.Description;
 
             return await _context.SaveChangesAsync() > 0;
         }
@@ -108,3 +116,4 @@ namespace CookBook.Services.Implementations
         }
     }
 }
+

@@ -139,6 +139,96 @@ namespace CookBook.Services.Implementations
                 .ToListAsync();
         }
 
+        public async Task<IEnumerable<Ingredient>> GetAvailableIngredientsAsync()
+        {
+            return await _context.Ingredients
+                .Where(i => !i.IsDeleted)
+                .OrderBy(i => i.Name)
+                .ToListAsync();
+        }
+
+        public async Task<List<Ingredient>?> GetValidIngredientsAsync(
+            IEnumerable<int> ingredientIds)
+        {
+            var ids = ingredientIds.ToList();
+
+            if (ids.Count == 0 ||
+                ids.Any(id => id <= 0) ||
+                ids.Distinct().Count() != ids.Count)
+            {
+                return null;
+            }
+
+            var ingredients = await _context.Ingredients
+                .Where(i => !i.IsDeleted && ids.Contains(i.Id))
+                .ToListAsync();
+
+            return ingredients.Count == ids.Count
+                ? ingredients
+                : null;
+        }
+
+        public async Task<bool> UpdateRecipeIngredientsAsync(
+            Recipe recipe,
+            IEnumerable<RecipeIngredient> recipeIngredients)
+        {
+            var categoryExists = await _context.Categories
+                .AnyAsync(c => c.Id == recipe.CategoryId && !c.IsDeleted);
+
+            if (!categoryExists)
+            {
+                return false;
+            }
+
+            var newIngredients = recipeIngredients.ToList();
+
+            var existingIngredients = await _context.RecipeIngredients
+                .Where(ri => ri.RecipeId == recipe.Id)
+                .ToListAsync();
+
+            var newIngredientIds = newIngredients
+                .Select(ri => ri.IngredientId)
+                .ToHashSet();
+
+            var ingredientsToRemove = existingIngredients
+                .Where(ri => !newIngredientIds.Contains(ri.IngredientId))
+                .ToList();
+
+            _context.RecipeIngredients.RemoveRange(ingredientsToRemove);
+
+            foreach (var newIngredient in newIngredients)
+            {
+                var existingIngredient = existingIngredients
+                    .FirstOrDefault(ri => ri.IngredientId == newIngredient.IngredientId);
+
+                if (existingIngredient != null)
+                {
+                    existingIngredient.Quantity = newIngredient.Quantity;
+                    existingIngredient.Unit = newIngredient.Unit;
+                }
+                else
+                {
+                    await _context.RecipeIngredients.AddAsync(
+                        new RecipeIngredient
+                        {
+                            RecipeId = recipe.Id,
+                            IngredientId = newIngredient.IngredientId,
+                            Quantity = newIngredient.Quantity,
+                            Unit = newIngredient.Unit
+                        });
+                }
+            }
+
+            if (_context.Entry(recipe).State == EntityState.Detached)
+            {
+                _context.Recipes.Update(recipe);
+            }
+
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
         public async Task<bool> AddAsync(Recipe recipe)
         {
             var categoryExists = await _context.Categories

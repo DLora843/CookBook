@@ -23,6 +23,15 @@ namespace CookBook.Services.Interfaces
             int page,
             int pageSize);
 
+        Task<IEnumerable<Ingredient>> GetAvailableIngredientsAsync();
+
+        Task<List<Ingredient>?> GetValidIngredientsAsync(
+            IEnumerable<int> ingredientIds);
+
+        Task<bool> UpdateRecipeIngredientsAsync(
+            Recipe recipe,
+            IEnumerable<RecipeIngredient> recipeIngredients);
+
         Task<bool> AddAsync(Recipe recipe);
 
         Task<bool> UpdateAsync(Recipe recipe);
