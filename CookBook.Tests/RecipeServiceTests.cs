@@ -557,5 +557,192 @@ namespace CookBook.Tests
 
             Assert.False(result);
         }
+
+        // ДОПЪЛНИТЕЛНИ ТЕСТОВЕ
+
+        [Fact]
+        public async Task GetAvailableIngredientsAsync_ShouldReturnOnlyActiveIngredients()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = (await service.GetAvailableIngredientsAsync()).ToList();
+
+            Assert.Equal(3, result.Count);
+            Assert.All(result, ingredient => Assert.False(ingredient.IsDeleted));
+            Assert.Equal(
+                new[] { "Брашно", "Захар", "Сол" },
+                result.Select(i => i.Name).ToArray());
+        }
+
+        [Fact]
+        public async Task FilterAsync_ShouldFilterBySearchAndCategory()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = (await service.FilterAsync("Шопска", 1)).ToList();
+
+            Assert.Single(result);
+            Assert.Equal("Шопска салата", result[0].Title);
+        }
+
+        [Fact]
+        public async Task GetFilteredPageAsync_ShouldNormalizeInvalidPageAndPageSize()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = (await service.GetFilteredPageAsync(
+                null, null, 0, 0)).ToList();
+
+            Assert.Single(result);
+        }
+
+        [Fact]
+        public async Task GetFilteredPageAsync_ShouldUseIdAsSecondarySortOrder()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var sameDate = new DateTime(2026, 1, 1);
+
+            foreach (var recipe in context.Recipes.Where(r => !r.IsDeleted))
+            {
+                recipe.CreatedOn = sameDate;
+            }
+
+            await context.SaveChangesAsync();
+
+            var service = new RecipeService(context);
+
+            var result = (await service.GetFilteredPageAsync(
+                null, null, 1, 2)).ToList();
+
+            Assert.Equal(2, result.Count);
+            Assert.Equal(2, result[0].Id);
+            Assert.Equal(1, result[1].Id);
+        }
+
+        [Fact]
+        public async Task GetFilteredCountAsync_ShouldIgnoreNonPositiveCategoryId()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = await service.GetFilteredCountAsync(null, 0);
+
+            Assert.Equal(2, result);
+        }
+
+        [Fact]
+        public async Task AddAsync_ShouldReturnFalse_WhenCategoryIsDeleted()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            context.Categories.Add(new Category
+            {
+                Id = 2,
+                Name = "Изтрита категория",
+                IsDeleted = true
+            });
+
+            await context.SaveChangesAsync();
+
+            var service = new RecipeService(context);
+
+            var recipe = new Recipe
+            {
+                Title = "Тестова рецепта",
+                Description = "Описание",
+                Instructions = "Инструкции",
+                PreparationTimeMinutes = 20,
+                Servings = 2,
+                CategoryId = 2
+            };
+
+            var result = await service.AddAsync(recipe);
+
+            Assert.False(result);
+            Assert.Equal(3, await context.Recipes.CountAsync());
+        }
+
+        [Fact]
+        public async Task UpdateRecipeIngredientsAsync_ShouldRemoveAllIngredients_WhenListIsEmpty()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            context.RecipeIngredients.Add(new RecipeIngredient
+            {
+                RecipeId = 1,
+                IngredientId = 1,
+                Quantity = 200,
+                Unit = "г"
+            });
+
+            await context.SaveChangesAsync();
+
+            var service = new RecipeService(context);
+
+            var recipe = await service.GetByIdAsync(1);
+            Assert.NotNull(recipe);
+
+            var result = await service.UpdateRecipeIngredientsAsync(
+                recipe,
+                new List<RecipeIngredient>());
+
+            Assert.True(result);
+
+            var savedIngredients = await context.RecipeIngredients
+                .Where(ri => ri.RecipeId == 1)
+                .ToListAsync();
+
+            Assert.Empty(savedIngredients);
+        }
+
+        [Fact]
+        public async Task UpdateRecipeIngredientsAsync_ShouldUpdateDetachedRecipe()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var recipe = new Recipe
+            {
+                Id = 1,
+                Title = "Променена рецепта",
+                Description = "Ново описание",
+                Instructions = "Нови инструкции",
+                PreparationTimeMinutes = 25,
+                Servings = 3,
+                CategoryId = 1
+            };
+
+            context.ChangeTracker.Clear();
+
+            var result = await service.UpdateRecipeIngredientsAsync(
+                recipe,
+                new List<RecipeIngredient>());
+
+            Assert.True(result);
+
+            var savedRecipe = await context.Recipes
+                .AsNoTracking()
+                .SingleAsync(r => r.Id == 1);
+
+            Assert.Equal("Променена рецепта", savedRecipe.Title);
+            Assert.Equal("Ново описание", savedRecipe.Description);
+        }
     }
 }
