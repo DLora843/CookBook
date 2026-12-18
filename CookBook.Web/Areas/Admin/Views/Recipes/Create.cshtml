@@ -1,4 +1,5 @@
 ﻿@model CookBook.Web.ViewModels.RecipeViewModel
+@using System.Globalization
 
 @{
     ViewData["Title"] = "Добавяне на рецепта";
@@ -7,105 +8,169 @@
 <div class="container mt-5">
     <h1 class="mb-4">Добавяне на нова рецепта</h1>
 
-    <form asp-area="Admin"
-          asp-controller="Recipes"
-          asp-action="Create"
-          method="post">
-
-        <div asp-validation-summary="ModelOnly"
-             class="text-danger mb-3">
-        </div>
+    <form asp-area="Admin" asp-controller="Recipes" asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
         <div class="mb-3">
-            <label asp-for="Title" class="form-label">
-                Заглавие
-            </label>
+            <label asp-for="Title" class="form-label">Име на рецептата</label>
             <input asp-for="Title" class="form-control" />
             <span asp-validation-for="Title" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="Description" class="form-label">
-                Описание
-            </label>
-            <textarea asp-for="Description"
-                      class="form-control"
-                      rows="3"></textarea>
-            <span asp-validation-for="Description"
-                  class="text-danger"></span>
+            <label asp-for="Description" class="form-label">Описание</label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="Instructions" class="form-label">
-                Начин на приготвяне
-            </label>
-            <textarea asp-for="Instructions"
-                      class="form-control"
-                      rows="6"></textarea>
-            <span asp-validation-for="Instructions"
-                  class="text-danger"></span>
+            <label asp-for="Instructions" class="form-label">Начин на приготвяне</label>
+            <textarea asp-for="Instructions" class="form-control" rows="5"></textarea>
+            <span asp-validation-for="Instructions" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="PreparationTimeMinutes"
-                   class="form-label">
-                Време за подготовка (минути)
-            </label>
-            <input asp-for="PreparationTimeMinutes"
-                   type="number"
-                   class="form-control" />
-            <span asp-validation-for="PreparationTimeMinutes"
-                  class="text-danger"></span>
+            <label asp-for="PreparationTimeMinutes" class="form-label">Време за подготовка (минути)</label>
+            <input asp-for="PreparationTimeMinutes" class="form-control" />
+            <span asp-validation-for="PreparationTimeMinutes" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="Servings" class="form-label">
-                Брой порции
-            </label>
-            <input asp-for="Servings"
-                   type="number"
-                   class="form-control" />
-            <span asp-validation-for="Servings"
-                  class="text-danger"></span>
+            <label asp-for="Servings" class="form-label">Порции</label>
+            <input asp-for="Servings" class="form-control" />
+            <span asp-validation-for="Servings" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="ImageUrl" class="form-label">
-                Линк към снимка
-            </label>
+            <label asp-for="ImageUrl" class="form-label">URL на снимка</label>
             <input asp-for="ImageUrl" class="form-control" />
-            <span asp-validation-for="ImageUrl"
-                  class="text-danger"></span>
+            <span asp-validation-for="ImageUrl" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="CategoryId" class="form-label">
-                Категория
-            </label>
-
-            <select asp-for="CategoryId"
-                    asp-items="Model.Categories"
-                    class="form-select">
-                <option value="">-- Избери категория --</option>
+            <label asp-for="CategoryId" class="form-label">Категория</label>
+            <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                <option value="0">-- Изберете категория --</option>
             </select>
-
-            <span asp-validation-for="CategoryId"
-                  class="text-danger"></span>
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
         </div>
 
-        <button type="submit" class="btn btn-success">
-            Запази рецептата
+        <hr />
+
+        <h4 class="mb-3">Необходими продукти</h4>
+
+        <div id="ingredients-container">
+            @for (int i = 0; i < Model.Ingredients.Count; i++)
+            {
+                <div class="row mb-3 ingredient-row">
+                    <div class="col-md-6">
+                        <label class="form-label">Продукт</label>
+                        <select name="Ingredients[@i].IngredientId"
+                                class="form-select"
+                                asp-items="Model.AvailableIngredients">
+                            <option value="0">-- Изберете продукт --</option>
+                        </select>
+                        <span class="text-danger"
+                              asp-validation-for="Ingredients[i].IngredientId"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Количество</label>
+                        <input name="Ingredients[@i].Quantity"
+                               value="@Model.Ingredients[i].Quantity.ToString(CultureInfo.InvariantCulture)"
+                               type="number"
+                               min="0.01"
+                               step="0.01"
+                               class="form-control" />
+                        <span class="text-danger"
+                              asp-validation-for="Ingredients[i].Quantity"></span>
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="button" class="btn btn-danger remove-ingredient">
+                            Премахни
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <button type="button" id="add-ingredient" class="btn btn-outline-success mb-4">
+            Добави продукт
         </button>
 
-        <a asp-area="Admin"
-           asp-controller="Recipes"
-           asp-action="Index"
-           class="btn btn-secondary">
-            Назад
-        </a>
+        <template id="ingredient-template">
+            <div class="row mb-3 ingredient-row">
+                <div class="col-md-6">
+                    <label class="form-label">Продукт</label>
+                    <select name="Ingredients[__index__].IngredientId"
+                            class="form-select">
+                        <option value="0">-- Изберете продукт --</option>
+                        @foreach (var ingredient in Model.AvailableIngredients)
+                        {
+                            <option value="@ingredient.Value">@ingredient.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Количество</label>
+                    <input name="Ingredients[__index__].Quantity"
+                           type="number"
+                           min="0.01"
+                           step="0.01"
+                           class="form-control" />
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="button" class="btn btn-danger remove-ingredient">
+                        Премахни
+                    </button>
+                </div>
+            </div>
+        </template>
+
+        <button type="submit" class="btn btn-success">Запази рецептата</button>
+        <a asp-area="Admin" asp-controller="Recipes" asp-action="Index"
+           class="btn btn-secondary">Назад</a>
     </form>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const container = document.getElementById("ingredients-container");
+            const template = document.getElementById("ingredient-template");
+            const addButton = document.getElementById("add-ingredient");
+
+            function updateIndexes() {
+                const rows = container.querySelectorAll(".ingredient-row");
+
+                rows.forEach((row, index) => {
+                    row.querySelectorAll("input, select").forEach(element => {
+                        element.name = element.name.replace(
+                            /Ingredients\[\d+\]/,
+                            `Ingredients[${index}]`
+                        );
+                    });
+                });
+            }
+
+            addButton.addEventListener("click", function () {
+                const index = container.querySelectorAll(".ingredient-row").length;
+                const html = template.innerHTML.replace(/__index__/g, index);
+
+                container.insertAdjacentHTML("beforeend", html);
+            });
+
+            container.addEventListener("click", function (event) {
+                if (event.target.classList.contains("remove-ingredient")) {
+                    event.target.closest(".ingredient-row").remove();
+                    updateIndexes();
+                }
+            });
+        });
+    </script>
 }

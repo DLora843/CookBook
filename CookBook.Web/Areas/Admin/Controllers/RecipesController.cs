@@ -40,7 +40,7 @@ namespace CookBook.Web.Areas.Admin.Controllers
             return View(model);
         }
 
-        private async Task LoadCategoriesAsync(RecipeViewModel model)
+        private async Task LoadFormDataAsync(RecipeViewModel model)
         {
             var categories = await _categoryService.GetAllAsync();
 
@@ -51,14 +51,91 @@ namespace CookBook.Web.Areas.Admin.Controllers
                     Text = category.Name,
                     Selected = category.Id == model.CategoryId
                 }).ToList();
+
+            var ingredients = await _recipeService
+                .GetAvailableIngredientsAsync();
+
+            model.AvailableIngredients = ingredients.Select(ingredient =>
+                new SelectListItem
+                {
+                    Value = ingredient.Id.ToString(),
+                    Text = string.IsNullOrWhiteSpace(ingredient.Unit)
+                        ? ingredient.Name
+                        : $"{ingredient.Name} ({ingredient.Unit})"
+                }).ToList();
+        }
+
+        private async Task<List<Ingredient>?> ValidateIngredientsAsync(
+            RecipeViewModel model)
+        {
+            if (model.Ingredients == null ||
+                model.Ingredients.Count == 0)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Добавете поне един продукт към рецептата.");
+
+                return null;
+            }
+
+            var ingredientIds = model.Ingredients
+                .Select(i => i.IngredientId)
+                .ToList();
+
+            if (ingredientIds.Any(id => id <= 0))
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Моля, изберете продукт за всеки ред.");
+
+                return null;
+            }
+
+            if (ingredientIds.Distinct().Count() != ingredientIds.Count)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Един и същ продукт не може да бъде добавен два пъти.");
+
+                return null;
+            }
+
+            if (model.Ingredients.Any(i => i.Quantity <= 0))
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Количеството на всеки продукт трябва да е по-голямо от нула.");
+
+                return null;
+            }
+
+            var ingredients = await _recipeService
+                .GetValidIngredientsAsync(ingredientIds);
+
+            if (ingredients == null)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Избран е невалиден или неактивен продукт.");
+
+                return null;
+            }
+
+            return ingredients;
         }
 
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            var model = new RecipeViewModel();
+            var model = new RecipeViewModel
+            {
+                Ingredients = new List<RecipeIngredientInputViewModel>
+                {
+                    new RecipeIngredientInputViewModel()
+                }
+            };
 
-            await LoadCategoriesAsync(model);
+            await LoadFormDataAsync(model);
 
             return View(model);
         }
@@ -67,9 +144,11 @@ namespace CookBook.Web.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(RecipeViewModel model)
         {
-            if (!ModelState.IsValid)
+            var ingredients = await ValidateIngredientsAsync(model);
+
+            if (!ModelState.IsValid || ingredients == null)
             {
-                await LoadCategoriesAsync(model);
+                await LoadFormDataAsync(model);
                 return View(model);
             }
 
@@ -92,7 +171,22 @@ namespace CookBook.Web.Areas.Admin.Controllers
                 CategoryId = model.CategoryId,
                 UserId = userId,
                 CreatedOn = DateTime.UtcNow,
-                IsDeleted = false
+                IsDeleted = false,
+
+                RecipeIngredients = model.Ingredients.Select(input =>
+                {
+                    var ingredient = ingredients.First(
+                        i => i.Id == input.IngredientId);
+
+                    return new RecipeIngredient
+                    {
+                        IngredientId = ingredient.Id,
+                        Quantity = input.Quantity,
+                        Unit = string.IsNullOrWhiteSpace(ingredient.Unit)
+                            ? "бр."
+                            : ingredient.Unit
+                    };
+                }).ToList()
             };
 
             var result = await _recipeService.AddAsync(recipe);
@@ -103,7 +197,7 @@ namespace CookBook.Web.Areas.Admin.Controllers
                     string.Empty,
                     "Рецептата не беше добавена.");
 
-                await LoadCategoriesAsync(model);
+                await LoadFormDataAsync(model);
                 return View(model);
             }
 
@@ -131,10 +225,26 @@ namespace CookBook.Web.Areas.Admin.Controllers
                 PreparationTimeMinutes = recipe.PreparationTimeMinutes,
                 Servings = recipe.Servings,
                 ImageUrl = recipe.ImageUrl,
-                CategoryId = recipe.CategoryId
+                CategoryId = recipe.CategoryId,
+
+                Ingredients = recipe.RecipeIngredients?
+                    .Where(ri => ri.Ingredient != null &&
+                                 !ri.Ingredient.IsDeleted)
+                    .Select(ri => new RecipeIngredientInputViewModel
+                    {
+                        IngredientId = ri.IngredientId,
+                        Quantity = ri.Quantity
+                    })
+                    .ToList() ?? new List<RecipeIngredientInputViewModel>()
             };
 
-            await LoadCategoriesAsync(model);
+            if (model.Ingredients.Count == 0)
+            {
+                model.Ingredients.Add(
+                    new RecipeIngredientInputViewModel());
+            }
+
+            await LoadFormDataAsync(model);
 
             return View(model);
         }
@@ -145,17 +255,19 @@ namespace CookBook.Web.Areas.Admin.Controllers
             int id,
             RecipeViewModel model)
         {
-            if (!ModelState.IsValid)
-            {
-                await LoadCategoriesAsync(model);
-                return View(model);
-            }
-
             var existingRecipe = await _recipeService.GetByIdAsync(id);
 
             if (existingRecipe == null)
             {
                 return NotFound();
+            }
+
+            var ingredients = await ValidateIngredientsAsync(model);
+
+            if (!ModelState.IsValid || ingredients == null)
+            {
+                await LoadFormDataAsync(model);
+                return View(model);
             }
 
             existingRecipe.Title = model.Title;
@@ -167,7 +279,25 @@ namespace CookBook.Web.Areas.Admin.Controllers
             existingRecipe.ImageUrl = model.ImageUrl;
             existingRecipe.CategoryId = model.CategoryId;
 
-            var result = await _recipeService.UpdateAsync(existingRecipe);
+            var newRecipeIngredients = model.Ingredients.Select(input =>
+            {
+                var ingredient = ingredients.First(
+                    i => i.Id == input.IngredientId);
+
+                return new RecipeIngredient
+                {
+                    RecipeId = existingRecipe.Id,
+                    IngredientId = ingredient.Id,
+                    Quantity = input.Quantity,
+                    Unit = string.IsNullOrWhiteSpace(ingredient.Unit)
+                        ? "бр."
+                        : ingredient.Unit
+                };
+            }).ToList();
+
+            var result = await _recipeService.UpdateRecipeIngredientsAsync(
+                existingRecipe,
+                newRecipeIngredients);
 
             if (!result)
             {
@@ -175,7 +305,7 @@ namespace CookBook.Web.Areas.Admin.Controllers
                     string.Empty,
                     "Промените не бяха запазени.");
 
-                await LoadCategoriesAsync(model);
+                await LoadFormDataAsync(model);
                 return View(model);
             }
 
