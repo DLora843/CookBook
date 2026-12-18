@@ -1,0 +1,61 @@
+﻿
+@model CookBook.Web.ViewModels.IngredientViewModel
+
+@{
+    ViewData["Title"] = "Редактиране на продукт";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <h1 class="mb-4">Редактиране на продукт</h1>
+
+            <form asp-area="Admin"
+                  asp-controller="Ingredients"
+                  asp-action="Edit"
+                  asp-route-id="@Model.Id"
+                  method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">
+                        Име на продукта
+                    </label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Unit" class="form-label">
+                        Мерна единица
+                    </label>
+                    <input asp-for="Unit"
+                           class="form-control"
+                           placeholder="Например: гр., мл., бр." />
+                    <span asp-validation-for="Unit"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Запази промените
+                    </button>
+
+                    <a asp-area="Admin"
+                       asp-controller="Ingredients"
+                       asp-action="Index"
+                       class="btn btn-secondary">
+                        Отказ
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

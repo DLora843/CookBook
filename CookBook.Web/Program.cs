@@ -1,3 +1,4 @@
+
 using CookBook.Data;
 using CookBook.Services.Implementations;
 using CookBook.Services.Interfaces;
@@ -34,6 +35,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 // Application services
 builder.Services.AddScoped<IRecipeService, RecipeService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IIngredientService, IngredientService>();
 builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddScoped<ICommentService, CommentService>();
 builder.Services.AddScoped<IRatingService, RatingService>();

@@ -1,0 +1,91 @@
+﻿@model IEnumerable<CookBook.Web.ViewModels.IngredientAdminViewModel>
+
+@{
+    ViewData["Title"] = "Управление на продукти";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Управление на продукти</h1>
+        <a asp-area="Admin"
+           asp-controller="Ingredients"
+           asp-action="Create"
+           class="btn btn-success">
+            Добави продукт
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Име на продукта</th>
+                        <th>Мерна единица</th>
+                        <th class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ingredient in Model)
+                    {
+                        <tr>
+                            <td>@ingredient.Id</td>
+                            <td>@ingredient.Name</td>
+                            <td>@(string.IsNullOrWhiteSpace(ingredient.Unit) ? "—" : ingredient.Unit)</td>
+                            <td class="text-end">
+                                <a asp-area="Admin"
+                                   asp-controller="Ingredients"
+                                   asp-action="Edit"
+                                   asp-route-id="@ingredient.Id"
+                                   class="btn btn-primary btn-sm">
+                                    Редактирай
+                                </a>
+
+                                <form asp-area="Admin"
+                                      asp-controller="Ingredients"
+                                      asp-action="Delete"
+                                      asp-route-id="@ingredient.Id"
+                                      method="post"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Сигурни ли сте, че искате да изтриете този продукт?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        Изтрий
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Все още няма добавени продукти.
+        </div>
+    }
+
+    <a asp-area="Admin"
+       asp-controller="Dashboard"
+       asp-action="Index"
+       class="btn btn-secondary mt-3">
+        Назад към администрацията
+    </a>
+</div>
