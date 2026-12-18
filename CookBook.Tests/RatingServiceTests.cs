@@ -1,3 +1,4 @@
+
 using CookBook.Data;
 using CookBook.Data.Models;
 using CookBook.Services.Implementations;
@@ -5,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CookBook.Tests
 {
-public class RatingServiceTests
+    public class RatingServiceTests
     {
         private static ApplicationDbContext CreateContext()
         {
@@ -78,6 +79,55 @@ public class RatingServiceTests
         }
 
         [Fact]
+        public async Task GetAllAsync_ShouldReturnRatingsInDescendingDateOrder()
+        {
+            using var context = CreateContext();
+            await SeedRecipe(context);
+
+            context.Ratings.AddRange(
+                new Rating
+                {
+                    Id = 1,
+                    RecipeId = 1,
+                    UserId = "user1",
+                    Value = 3,
+                    CreatedOn = new DateTime(2026, 1, 1)
+                },
+                new Rating
+                {
+                    Id = 2,
+                    RecipeId = 1,
+                    UserId = "user2",
+                    Value = 5,
+                    CreatedOn = new DateTime(2026, 2, 1)
+                }
+            );
+
+            await context.SaveChangesAsync();
+
+            var service = new RatingService(context);
+
+            var result = (await service.GetAllAsync(1)).ToList();
+
+            Assert.Equal(2, result.Count);
+            Assert.Equal("user2", result[0].UserId);
+            Assert.Equal("user1", result[1].UserId);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_ShouldReturnEmptyCollection_WhenNoRatingsExist()
+        {
+            using var context = CreateContext();
+            await SeedRecipe(context);
+
+            var service = new RatingService(context);
+
+            var result = await service.GetAllAsync(1);
+
+            Assert.Empty(result);
+        }
+
+        [Fact]
         public async Task GetAverageAsync_ShouldReturnAverageRating()
         {
             using var context = CreateContext();
@@ -107,6 +157,19 @@ public class RatingServiceTests
             var result = await service.GetAverageAsync(1);
 
             Assert.Equal(4.0, result);
+        }
+
+        [Fact]
+        public async Task GetAverageAsync_ShouldReturnZero_WhenNoRatingsExist()
+        {
+            using var context = CreateContext();
+            await SeedRecipe(context);
+
+            var service = new RatingService(context);
+
+            var result = await service.GetAverageAsync(1);
+
+            Assert.Equal(0, result);
         }
 
         [Fact]
@@ -142,6 +205,19 @@ public class RatingServiceTests
         }
 
         [Fact]
+        public async Task GetCountAsync_ShouldReturnZero_WhenNoRatingsExist()
+        {
+            using var context = CreateContext();
+            await SeedRecipe(context);
+
+            var service = new RatingService(context);
+
+            var result = await service.GetCountAsync(1);
+
+            Assert.Equal(0, result);
+        }
+
+        [Fact]
         public async Task GetUserAsync_ShouldReturnUsersRating()
         {
             using var context = CreateContext();
@@ -173,6 +249,44 @@ public class RatingServiceTests
             var service = new RatingService(context);
 
             var result = await service.GetUserAsync(1, "user1");
+
+            Assert.Null(result);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("   ")]
+        public async Task GetUserAsync_ShouldReturnNull_WhenUserIdIsEmpty(string userId)
+        {
+            using var context = CreateContext();
+            await SeedRecipe(context);
+
+            var service = new RatingService(context);
+
+            var result = await service.GetUserAsync(1, userId);
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetUserAsync_ShouldReturnNull_WhenRecipeIsDeleted()
+        {
+            using var context = CreateContext();
+            await SeedRecipe(context);
+
+            context.Ratings.Add(new Rating
+            {
+                Id = 1,
+                RecipeId = 2,
+                UserId = "user1",
+                Value = 5
+            });
+
+            await context.SaveChangesAsync();
+
+            var service = new RatingService(context);
+
+            var result = await service.GetUserAsync(2, "user1");
 
             Assert.Null(result);
         }
@@ -217,6 +331,35 @@ public class RatingServiceTests
             var service = new RatingService(context);
 
             var result = await service.AddOrUpdateAsync(2, "user1", 4);
+
+            Assert.False(result);
+            Assert.Empty(await context.Ratings.ToListAsync());
+        }
+
+        [Fact]
+        public async Task AddOrUpdateAsync_ShouldReturnFalse_WhenRecipeDoesNotExist()
+        {
+            using var context = CreateContext();
+
+            var service = new RatingService(context);
+
+            var result = await service.AddOrUpdateAsync(999, "user1", 4);
+
+            Assert.False(result);
+            Assert.Empty(await context.Ratings.ToListAsync());
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("   ")]
+        public async Task AddOrUpdateAsync_ShouldRejectEmptyUserId(string userId)
+        {
+            using var context = CreateContext();
+            await SeedRecipe(context);
+
+            var service = new RatingService(context);
+
+            var result = await service.AddOrUpdateAsync(1, userId, 5);
 
             Assert.False(result);
             Assert.Empty(await context.Ratings.ToListAsync());
@@ -287,6 +430,61 @@ public class RatingServiceTests
             var result = await service.DeleteAsync(1, "user1");
 
             Assert.False(result);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ShouldNotDeleteRatingOfAnotherUser()
+        {
+            using var context = CreateContext();
+            await SeedRecipe(context);
+
+            context.Ratings.Add(new Rating
+            {
+                Id = 1,
+                RecipeId = 1,
+                UserId = "user1",
+                Value = 5
+            });
+
+            await context.SaveChangesAsync();
+
+            var service = new RatingService(context);
+
+            var result = await service.DeleteAsync(1, "user2");
+
+            Assert.False(result);
+            Assert.Equal(1, await context.Ratings.CountAsync());
+
+            var rating = await context.Ratings.SingleAsync();
+
+            Assert.Equal("user1", rating.UserId);
+            Assert.Equal(5, rating.Value);
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("   ")]
+        public async Task DeleteAsync_ShouldReturnFalse_WhenUserIdIsEmpty(string userId)
+        {
+            using var context = CreateContext();
+            await SeedRecipe(context);
+
+            context.Ratings.Add(new Rating
+            {
+                Id = 1,
+                RecipeId = 1,
+                UserId = "user1",
+                Value = 5
+            });
+
+            await context.SaveChangesAsync();
+
+            var service = new RatingService(context);
+
+            var result = await service.DeleteAsync(1, userId);
+
+            Assert.False(result);
+            Assert.Single(await context.Ratings.ToListAsync());
         }
     }
 }
