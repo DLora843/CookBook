@@ -294,8 +294,8 @@ Tests are organized into separate files according to the service being tested:
 
 | Result | Count |
 |---|---:|
-| Total tests | 49 |
-| Passed | 49 |
+| Total tests | 105 |
+| Passed | 105 |
 | Failed | 0 |
 | Skipped | 0 |
 
@@ -303,13 +303,21 @@ Tests are organized into separate files according to the service being tested:
 
 | Metric | Coverage |
 |---|---:|
-| Line coverage | 90.23% |
-| Branch coverage | 83.92% |
+| Line coverage | 96.13% |
+| Branch coverage | 93.90% |
+
+Coverage is collected using Coverlet.
 
 ### Run Tests
 
 ```bash
 dotnet test
+```
+
+### Run Tests with Code Coverage
+
+```bash
+dotnet test CookBook.Tests/CookBook.Tests.csproj --collect:"XPlat Code Coverage"
 ```
 
 ### Build the Solution
