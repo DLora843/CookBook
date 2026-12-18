@@ -1,3 +1,4 @@
+
 using CookBook.Data;
 using CookBook.Data.Models;
 using CookBook.Services.Implementations;
@@ -5,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CookBook.Tests
 {
-public class RecipeServiceTests
+    public class RecipeServiceTests
     {
         private static ApplicationDbContext CreateContext()
         {
@@ -59,6 +60,34 @@ public class RecipeServiceTests
                     Servings = 2,
                     CategoryId = 1,
                     Category = category,
+                    IsDeleted = true
+                }
+            );
+
+            context.Ingredients.AddRange(
+                new Ingredient
+                {
+                    Id = 1,
+                    Name = "Брашно",
+                    Unit = "г"
+                },
+                new Ingredient
+                {
+                    Id = 2,
+                    Name = "Захар",
+                    Unit = "г"
+                },
+                new Ingredient
+                {
+                    Id = 3,
+                    Name = "Сол",
+                    Unit = "г"
+                },
+                new Ingredient
+                {
+                    Id = 4,
+                    Name = "Изтрита съставка",
+                    Unit = "г",
                     IsDeleted = true
                 }
             );
@@ -174,6 +203,30 @@ public class RecipeServiceTests
         }
 
         [Fact]
+        public async Task AddAsync_ShouldReturnFalse_WhenCategoryDoesNotExist()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var recipe = new Recipe
+            {
+                Title = "Тестова рецепта",
+                Description = "Описание",
+                Instructions = "Инструкции",
+                PreparationTimeMinutes = 20,
+                Servings = 2,
+                CategoryId = 999
+            };
+
+            var result = await service.AddAsync(recipe);
+
+            Assert.False(result);
+            Assert.Equal(3, await context.Recipes.CountAsync());
+        }
+
+        [Fact]
         public async Task UpdateAsync_ShouldUpdateRecipe()
         {
             using var context = CreateContext();
@@ -192,6 +245,24 @@ public class RecipeServiceTests
             Assert.Equal(
                 "Обновена шопска салата",
                 (await context.Recipes.FindAsync(1))!.Title);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_ShouldReturnFalse_WhenCategoryDoesNotExist()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var recipe = await context.Recipes.FindAsync(1);
+            Assert.NotNull(recipe);
+
+            recipe.CategoryId = 999;
+
+            var result = await service.UpdateAsync(recipe);
+
+            Assert.False(result);
         }
 
         [Fact]
@@ -220,6 +291,19 @@ public class RecipeServiceTests
             var service = new RecipeService(context);
 
             var result = await service.DeleteAsync(999);
+
+            Assert.False(result);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_ShouldReturnFalse_WhenRecipeIsAlreadyDeleted()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = await service.DeleteAsync(3);
 
             Assert.False(result);
         }
@@ -287,6 +371,191 @@ public class RecipeServiceTests
 
             Assert.Equal(2, result.Count);
             Assert.All(result, recipe => Assert.False(recipe.IsDeleted));
+        }
+
+        // ТЕСТОВЕ ЗА СЪСТАВКИ
+
+        [Fact]
+        public async Task GetValidIngredientsAsync_ShouldReturnIngredients_WhenAllIdsAreValid()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = await service.GetValidIngredientsAsync(new[] { 1, 2 });
+
+            Assert.NotNull(result);
+            Assert.Equal(2, result.Count);
+            Assert.Contains(result, ingredient => ingredient.Name == "Брашно");
+            Assert.Contains(result, ingredient => ingredient.Name == "Захар");
+        }
+
+        [Fact]
+        public async Task GetValidIngredientsAsync_ShouldReturnNull_WhenIdsAreEmpty()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = await service.GetValidIngredientsAsync(
+                Array.Empty<int>());
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetValidIngredientsAsync_ShouldReturnNull_WhenIdIsNotPositive()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = await service.GetValidIngredientsAsync(new[] { 0 });
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetValidIngredientsAsync_ShouldReturnNull_WhenIdsAreDuplicated()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = await service.GetValidIngredientsAsync(new[] { 1, 1 });
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetValidIngredientsAsync_ShouldReturnNull_WhenIngredientDoesNotExist()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = await service.GetValidIngredientsAsync(new[] { 999 });
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetValidIngredientsAsync_ShouldReturnNull_WhenIngredientIsDeleted()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var result = await service.GetValidIngredientsAsync(new[] { 4 });
+
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task UpdateRecipeIngredientsAsync_ShouldUpdateAddAndRemoveIngredients()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            context.RecipeIngredients.AddRange(
+                new RecipeIngredient
+                {
+                    RecipeId = 1,
+                    IngredientId = 1,
+                    Quantity = 300,
+                    Unit = "г"
+                },
+                new RecipeIngredient
+                {
+                    RecipeId = 1,
+                    IngredientId = 3,
+                    Quantity = 5,
+                    Unit = "г"
+                });
+
+            await context.SaveChangesAsync();
+
+            var service = new RecipeService(context);
+
+            var recipe = await service.GetByIdAsync(1);
+            Assert.NotNull(recipe);
+
+            var newIngredients = new List<RecipeIngredient>
+            {
+                new RecipeIngredient
+                {
+                    IngredientId = 1,
+                    Quantity = 350,
+                    Unit = "г"
+                },
+                new RecipeIngredient
+                {
+                    IngredientId = 2,
+                    Quantity = 100,
+                    Unit = "г"
+                }
+            };
+
+            var result = await service.UpdateRecipeIngredientsAsync(
+                recipe,
+                newIngredients);
+
+            Assert.True(result);
+
+            var savedIngredients = await context.RecipeIngredients
+                .Where(ri => ri.RecipeId == 1)
+                .OrderBy(ri => ri.IngredientId)
+                .ToListAsync();
+
+            Assert.Equal(2, savedIngredients.Count);
+
+            var flour = savedIngredients
+                .Single(ri => ri.IngredientId == 1);
+
+            Assert.Equal(350, flour.Quantity);
+
+            var sugar = savedIngredients
+                .Single(ri => ri.IngredientId == 2);
+
+            Assert.Equal(100, sugar.Quantity);
+
+            Assert.DoesNotContain(
+                savedIngredients,
+                ri => ri.IngredientId == 3);
+        }
+
+        [Fact]
+        public async Task UpdateRecipeIngredientsAsync_ShouldReturnFalse_WhenCategoryDoesNotExist()
+        {
+            using var context = CreateContext();
+            await SeedData(context);
+
+            var service = new RecipeService(context);
+
+            var recipe = await context.Recipes.FindAsync(1);
+            Assert.NotNull(recipe);
+
+            recipe.CategoryId = 999;
+
+            var result = await service.UpdateRecipeIngredientsAsync(
+                recipe,
+                new List<RecipeIngredient>
+                {
+                    new RecipeIngredient
+                    {
+                        IngredientId = 1,
+                        Quantity = 100,
+                        Unit = "г"
+                    }
+                });
+
+            Assert.False(result);
         }
     }
 }
